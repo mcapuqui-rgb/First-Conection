@@ -26,7 +26,11 @@ export default function Footer() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.6 8.3a7.1 7.1 0 0 1-4.3-1.5v7.4a6.1 6.1 0 1 1-5.3-6v3.2a2.9 2.9 0 1 0 2.1 2.8V2h3.2a4 4 0 0 0 4.3 3.4v2.9Z" /></svg>
           </a>
         </div>
-        <img className="footer-credit" src="/emananet-logo.png" alt="EmanaNet" />
+        <a href="https://emananet.mcapuqui-0ad.workers.dev/" target="_blank" rel="noopener noreferrer" aria-label="Visitar o site da EmanaNet">
+          <p>Site desenvolvido por </p>
+           <img className="footer-credit" src="/emananet-logo.png" alt="EmanaNet" />
+        </a>
+       
       </div>
     </footer>
   )
