@@ -11,6 +11,13 @@ export const site = {
   tiktok: 'https://www.tiktok.com/@oficialfirst.connection',
 }
 
+export function getBrandLogoPath(date = new Date()) {
+  const month = date.getMonth()
+  const day = date.getDate()
+  const festiveSeason = (month === 10 && day >= 22) || month === 11 || (month === 0 && day <= 10)
+  return festiveSeason ? '/first-natal.png' : '/first-connection-logo.svg'
+}
+
 export const menu = [
   ['Serviços', '#servicos'], ['Produtos', '#produtos'], ['Sobre', '#sobre'],
   ['Formação e Estágios', '#formacao'], ['Novidades', '#novidades'], ['Contacto', '#contacto'],
@@ -89,5 +96,10 @@ export const faq = [
 
 export const opcoesServico = ['Câmaras de videovigilância', 'Redes e Wi-Fi', 'Segurança em redes', 'Gestão de redes', 'Telefonia', 'Compra de equipamentos', 'Formação e estágio', 'Outro']
 
-// Imagem de fundo do Hero.
-export const heroImagens = ['/hero/background.png']
+// Adicione novas imagens com src e, se necessário, ajuste duracaoMs (milissegundos).
+export const heroImagens = [
+  { src: '/hero/background.png', duracaoMs: 5000 },
+  { src: '/hero/torre.jpg', duracaoMs: 5000 },
+  { src: '/hero/antenas.png', duracaoMs: 5000 },
+  { src: '/hero/showroom.png', duracaoMs: 10000 },
+]

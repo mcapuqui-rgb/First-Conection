@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { menu } from '../data/site.js'
+import { getBrandLogoPath, menu } from '../data/site.js'
 import useTheme from '../hooks/useTheme.js'
 import Button from './Button.jsx'
 
 export default function Header() {
   const [open, setOpen] = useState(false)
   const { toggle } = useTheme()
+  const logoPath = getBrandLogoPath()
   return (
     <header>
       <div className="w">
         <a className="logo" href="#inicio" aria-label="First Connection">
-          <img src="/first-connection-logo.svg" alt="" />
+          <img src={logoPath} alt="" />
         </a>
         <nav className={open ? 'open' : ''}>
           {menu.map(([rotulo, ancora]) => (
