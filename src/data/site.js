@@ -118,8 +118,9 @@ export const opcoesServico = ['Câmaras de videovigilância', 'Redes e Wi-Fi', '
 
 // Adicione novas imagens com src e, se necessário, ajuste duracaoMs (milissegundos).
 export const heroImagens = [
+  { src: '/hero/showroom.png', duracaoMs: 10000 },
   { src: '/hero/background.png', duracaoMs: 5000 },
   { src: '/hero/torre.jpg', duracaoMs: 5000 },
   { src: '/hero/antenas.png', duracaoMs: 5000 },
-  { src: '/hero/showroom.png', duracaoMs: 10000 },
+  
 ]
