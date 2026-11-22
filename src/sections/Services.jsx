@@ -4,9 +4,14 @@ import Card from '../components/Card.jsx'
 export default function Services() {
   return (
     <Section id="servicos" titulo="Os nossos serviços" subtitulo="Do projeto à manutenção, tratamos da parte técnica para se concentrar no negócio.">
+      <ul className="service-highlights">
+        <li>Instalação profissional</li>
+        <li>Equipamentos das melhores marcas</li>
+        <li>Apoio depois da instalação</li>
+      </ul>
       <div className="grid">
         {servicos.map(s => (
-          <Card key={s.titulo} icone={s.icone} titulo={s.titulo}>
+          <Card key={s.titulo} className="service-card" style={{ '--service-image': `url("${s.imagem}")` }} icone={s.icone} titulo={s.titulo}>
             <p>{s.texto}</p>
             <ul>{s.pontos.map(p => <li key={p}>{p}</li>)}</ul>
           </Card>

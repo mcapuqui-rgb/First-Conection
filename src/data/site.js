@@ -7,51 +7,71 @@ export const site = {
   email: 'firconlda@gmail.com', // confirmar
   morada: 'Comandante Nzanji (antes do Desvio da N’gola), Lubango',
   mapa: 'https://www.google.com/maps/search/?api=1&query=First+Connection+Comandante+Nzanji+Lubango',
+  facebook: 'https://web.facebook.com/profile.php?id=61580058802339',
   instagram: 'https://www.instagram.com/firstconnection/',
   tiktok: 'https://www.tiktok.com/@oficialfirst.connection',
 }
 
-export function getBrandLogoPath(date = new Date()) {
+export function isFestiveSeason(date = new Date()) {
   const month = date.getMonth()
   const day = date.getDate()
-  const festiveSeason = (month === 10 && day >= 22) || month === 11 || (month === 0 && day <= 10)
-  return festiveSeason ? '/first-natal.png' : '/first-connection-logo.svg'
+  return (month === 10 && day >= 22) || month === 11 || (month === 0 && day <= 10)
+}
+
+export function getBrandLogoPath(date = new Date()) {
+  return isFestiveSeason(date) ? '/first-natal.png' : '/first-connection-logo.svg'
 }
 
 export const menu = [
   ['Serviços', '#servicos'], ['Produtos', '#produtos'], ['Sobre', '#sobre'],
-  ['Formação e Estágios', '#formacao'], ['Novidades', '#novidades'], ['Contacto', '#contacto'],
+  ['Formação técnica', '#formacao'], ['Novidades', '#novidades'], ['Contacto', '#contacto'],
 ]
 
 export const hero = {
-  titulo: 'Soluções que conectam o seu negócio',
+  titulo: 'Tecnologia, conectividade e segurança.',
   subtitulo: 'Redes, videovigilância e equipamentos de tecnologia para empresas e residências no Lubango e em toda a Huíla.',
-  destaques: ['Instalação profissional', 'Equipamentos das melhores marcas', 'Apoio depois da instalação'],
 }
 
 export const servicos = [
-  { icone: '📹', titulo: 'Câmaras de videovigilância', texto: 'Projeto, instalação e configuração de CCTV e câmaras IP para casas, lojas e empresas.', pontos: ['Monitorização 24 horas', 'Acesso pelo telemóvel', 'Gravação e consulta de imagens'] },
-  { icone: '📶', titulo: 'Redes e Wi-Fi', texto: 'Redes cabladas e sem fios, com cobertura estável em todo o espaço.', pontos: ['Cobertura Wi-Fi completa', 'Cablagem organizada', 'Redes para empresas e hotéis'] },
-  { icone: '🛡', titulo: 'Segurança em redes', texto: 'Proteção da rede da sua empresa contra acessos indevidos.', pontos: ['Controlo de acessos', 'Configuração segura', 'Prevenção de falhas'] },
-  { icone: '📈', titulo: 'Gestão e monitorização', texto: 'Acompanhamento e manutenção para detetar problemas antes de pararem o seu negócio.', pontos: ['Manutenção preventiva', 'Resposta rápida', 'Relatórios simples'] },
-  { icone: '☎', titulo: 'Redes de telefonia', texto: 'Instalação e configuração de sistemas de telefonia para empresas.', pontos: ['Centrais telefónicas', 'Linhas internas', 'Integração com a rede'] },
-  { icone: '🔗', titulo: 'Redes integradas', texto: 'Uma só infraestrutura para dados, voz e videovigilância.', pontos: ['Tudo numa só rede', 'Menos custos de manutenção', 'Fácil de expandir'] },
-  { icone: '📦', titulo: 'Venda de equipamentos', texto: 'Câmaras, gravadores, routers, cabos e ferramentas disponíveis na nossa loja.', pontos: ['Marcas conhecidas', 'Aconselhamento técnico', 'Instalação opcional'] },
-  { icone: '🎓', titulo: 'Formação profissional', texto: 'Formação prática em redes e tecnologia, incluindo estágios para estudantes.', pontos: ['Aulas práticas', 'Estágios', 'Acompanhamento'] },
+  { icone: '📹', imagem: '/hero/Camara.png', titulo: 'Câmaras de videovigilância', texto: 'Projeto, instalação e configuração de CCTV e câmaras IP para casas, lojas e empresas.', pontos: ['Monitorização 24 horas', 'Acesso pelo telemóvel', 'Gravação e consulta de imagens'] },
+  { icone: '📶', imagem: '/hero/Router.jpg', titulo: 'Redes e Wi-Fi', texto: 'Redes cabladas e sem fios, com cobertura estável em todo o espaço.', pontos: ['Cobertura Wi-Fi completa', 'Cablagem organizada', 'Redes para empresas e hotéis'] },
+  { icone: '🛡', imagem: '/hero/showroom.png', titulo: 'Segurança em redes', texto: 'Proteção da rede da sua empresa contra acessos indevidos.', pontos: ['Controlo de acessos', 'Configuração segura', 'Prevenção de falhas'] },
+  { icone: '📈', imagem: '/hero/First2.jpg', titulo: 'Gestão e monitorização', texto: 'Acompanhamento e manutenção para detetar problemas antes de pararem o seu negócio.', pontos: ['Manutenção preventiva', 'Resposta rápida', 'Relatórios simples'] },
+  { icone: '☎', imagem: '/hero/Telefone de mesa.jpg', titulo: 'Redes de telefonia', texto: 'Instalação e configuração de sistemas de telefonia para empresas.', pontos: ['Centrais telefónicas', 'Linhas internas', 'Integração com a rede'] },
+  { icone: '🔗', imagem: '/hero/antenas.png', titulo: 'Redes integradas', texto: 'Uma só infraestrutura para dados, voz e videovigilância.', pontos: ['Tudo numa só rede', 'Menos custos de manutenção', 'Fácil de expandir'] },
+  { icone: '📦', imagem: '/hero/background.png', titulo: 'Venda de equipamentos', texto: 'Câmaras, gravadores, routers, cabos e ferramentas disponíveis na nossa loja.', pontos: ['Marcas conhecidas', 'Aconselhamento técnico', 'Instalação opcional'] },
+  { icone: '🎓', imagem: '/hero/First.jpg', titulo: 'Formação profissional', texto: 'Formação prática em redes e tecnologia, incluindo estágios para estudantes.', pontos: ['Aulas práticas', 'Estágios', 'Acompanhamento'] },
 ]
 
 // Categorias de produtos. Os artigos são tipos genéricos (sem modelos nem preços): confirmar com o cliente.
 export const categorias = [
-  { id: 'cameras', icone: '📹', titulo: 'Câmaras IP e CCTV', texto: 'Para interior e exterior.', marcas: ['Hikvision', 'Dahua'],
-    artigos: ['Câmaras tipo domo', 'Câmaras tipo bullet', 'Câmaras PTZ (rotativas)', 'Câmaras Wi-Fi para interior'] },
-  { id: 'gravadores', icone: '💾', titulo: 'Gravadores (NVR e DVR)', texto: 'Para guardar e consultar as imagens.', marcas: ['Hikvision', 'Dahua'],
-    artigos: ['NVR para câmaras IP', 'DVR para câmaras analógicas', 'Discos rígidos de videovigilância'] },
-  { id: 'routers', icone: '📶', titulo: 'Routers e Wi-Fi mesh', texto: 'Cobertura Wi-Fi para casa e empresa.', marcas: ['Mercusys', 'TP-Link'],
-    artigos: ['Routers Wi-Fi', 'Sistemas Wi-Fi mesh', 'Pontos de acesso', 'Switches de rede'] }, // marcas: confirmar
-  { id: 'acessorios', icone: '🔌', titulo: 'Cabos, conectores e ferramentas', texto: 'Material para instalação e manutenção de redes.', marcas: [],
-    artigos: ['Cabo de rede UTP', 'Conectores RJ45', 'Ferramentas de crimpagem e teste', 'Fontes e acessórios de instalação'] },
-  { id: 'acessos', icone: '🔐', titulo: 'Controlo de acessos e assiduidade', texto: 'Leitores e terminais para portas e registo de presenças.', marcas: [],
-    artigos: ['Leitores de cartão e biométricos', 'Terminais de assiduidade', 'Fechaduras elétricas'] }, // disponibilidade: confirmar
+  { id: 'cameras', icone: '📹', imagem: '/hero/camera.jpg', titulo: 'Câmaras IP e CCTV', texto: 'Para interior e exterior.', marcas: ['Hikvision', 'Dahua'],
+    artigos: [
+      { nome: 'Câmaras tipo domo', imagem: '/products/camera-dome.jpg', descricao: 'Formato discreto para vigilância de espaços interiores e exteriores.' },
+      { nome: 'Câmaras tipo bullet', imagem: '/products/camera-bullet.jpg', descricao: 'Formato cilíndrico indicado para monitorizar entradas e áreas exteriores.' },
+      { nome: 'Câmaras PTZ (rotativas)', imagem: '/products/camera-ptz.jpg', descricao: 'Câmara motorizada para acompanhar áreas amplas com rotação e aproximação.' },
+      { nome: 'Câmaras Wi-Fi para interior', imagem: '/products/camera-wifi.jpg', descricao: 'Câmara sem fios para monitorização remota através da rede Wi-Fi.' },
+    ] },
+  { id: 'gravadores', icone: '💾', imagem: '/hero/background.png', titulo: 'Gravadores (NVR e DVR)', texto: 'Para guardar e consultar as imagens.', marcas: ['Hikvision', 'Dahua'],
+    artigos: [
+      { nome: 'NVR para câmaras IP', imagem: '/products/nvr-ip.jpg', descricao: 'Gravador para gerir e guardar imagens de câmaras IP.' },
+      { nome: 'DVR para câmaras analógicas', imagem: '/products/dvr.jpg', descricao: 'Gravador para centralizar a gravação e consulta de câmaras analógicas.' },
+      { nome: 'Discos rígidos de videovigilância', imagem: '/products/surveillance-hdd.jpg', descricao: 'Armazenamento dedicado às gravações contínuas de videovigilância.' },
+    ] },
+  { id: 'routers', icone: '📶', imagem: '/hero/torre.jpg', titulo: 'Routers e Wi-Fi mesh', texto: 'Cobertura Wi-Fi para casa e empresa.', marcas: ['Mercusys', 'TP-Link'],
+    artigos: [
+      { nome: 'Routers Wi-Fi', imagem: '/products/access-point.jpg', descricao: 'Liga dispositivos por Wi-Fi e distribui a ligação de internet pelo espaço.' },
+      { nome: 'Sistemas Wi-Fi mesh', imagem: '/products/access-point.jpg', descricao: 'Pontos de rede que ajudam a ampliar a cobertura Wi-Fi em casa ou na empresa.' },
+      { nome: 'Pontos de acesso', imagem: '/products/access-point.jpg', descricao: 'Amplia a cobertura Wi-Fi e conecta mais dispositivos à rede.' },
+      { nome: 'Switches de rede', imagem: '/products/network-switch.jpg', descricao: 'Conecta equipamentos por cabo e organiza a rede local.' },
+    ] }, // marcas: confirmar
+  { id: 'acessorios', icone: '🔌', imagem: '/hero/antenas.png', titulo: 'Cabos, conectores e ferramentas', texto: 'Material para instalação e manutenção de redes.', marcas: [],
+    artigos: [
+      { nome: 'Cabo de rede UTP', imagem: '/products/networking-concept.jpg', descricao: 'Cabo Ethernet para ligar computadores, câmaras e outros equipamentos de rede.' },
+      { nome: 'Conectores RJ45', imagem: '/products/networking-concept.jpg', descricao: 'Conectores para terminar cabos de rede e montar ligações Ethernet.' },
+      { nome: 'Ferramentas de crimpagem e teste', imagem: '/products/crimping-tools.jpg', descricao: 'Ferramentas para montar conectores e verificar cabos de rede.' },
+      { nome: 'Fontes e acessórios de instalação', imagem: '/products/network-installation-tools.jpg', descricao: 'Acessórios de apoio à alimentação, montagem e manutenção de redes.' },
+    ] },
 ]
 
 export const sobre = {
@@ -76,8 +96,8 @@ export const processo = [
 ]
 
 export const formacao = {
-  texto: 'Recebemos estudantes de institutos da região para estágio profissional, incluindo do Instituto Politécnico da Humpata. Quer fazer o seu estágio connosco?',
-  mensagem: 'Olá, tenho interesse em estágio na First Connection.',
+  texto: 'Desenvolvemos ações de formação e capacitação técnica, com foco na transmissão de conhecimentos, no desenvolvimento de competências práticas e na preparação de profissionais qualificados.',
+  mensagem: 'Olá, gostaria de saber mais sobre as ações de formação e capacitação técnica da First Connection.',
 }
 
 export const novidades = [
