@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  
+  <rect width="800" height="800" fill="#004C97" />
+
+  
+  <g fill="#F4F5F7">
+    
+    
+    
+    
+    <path d="M 148.5 190.5 
+             A 385 385 0 0 1 670 535 
+             L 612 535 
+             A 327 327 0 0 0 169 244.5 
+             Z" />
+
+    
+    
+    
+    
+    <path d="M 187 290
+             A 282 282 0 0 1 567 535
+             L 509 535
+             A 224 224 0 0 0 258 313
+             L 282 378
+             A 178 178 0 0 1 463 535
+             L 405 535
+             A 120 120 0 0 0 304 436
+             L 340 535
+             L 278 535
+             Z" />
+  </g>
+
+  
+  <text x="408" y="602" font-family="&#39;Montserrat&#39;, &#39;Proxima Nova&#39;, &#39;Gotham&#39;, &#39;Segoe UI&#39;, Arial, sans-serif" font-size="45" fill="#F4F5F7" text-anchor="middle" letter-spacing="1.5">
+    <tspan font-weight="300">FIRST </tspan><tspan font-weight="700">CONNECTION</tspan>
+  </text>
+</svg>

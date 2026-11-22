@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://firstconnection.co.ao/sitemap.xml
