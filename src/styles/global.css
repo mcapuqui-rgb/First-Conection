@@ -46,7 +46,7 @@ header nav a.active{font-weight:700}
 .service-card{position:relative;isolation:isolate;overflow:hidden;min-height:250px;color:#fff;background:#14213a}
 .service-card::before,.service-card::after{position:absolute;inset:0;content:"";z-index:-1}
 .service-card::before{inset:-6px;background-image:var(--service-image);background-position:center;background-size:cover;filter:blur(0px);transform:scale(1.05)}
-.service-card::after{background:rgba(0, 72, 255, 0.404)}
+.service-card::after{background:rgba(0, 7, 32, 0.836)}
 .service-card .ico{background:rgba(255,255,255,.18);color:var(--acc)}
 .service-card p,.service-card ul{color:rgba(255,255,255,.94)}
 @media (max-width:820px){

@@ -60,15 +60,15 @@ export const categorias = [
     ] },
   { id: 'routers', icone: '📶', imagem: '/hero/torre.jpg', titulo: 'Routers e Wi-Fi mesh', texto: 'Cobertura Wi-Fi para casa e empresa.', marcas: ['Mercusys', 'TP-Link'],
     artigos: [
-      { nome: 'Routers Wi-Fi', imagem: '/products/access-point.jpg', descricao: 'Liga dispositivos por Wi-Fi e distribui a ligação de internet pelo espaço.' },
-      { nome: 'Sistemas Wi-Fi mesh', imagem: '/products/access-point.jpg', descricao: 'Pontos de rede que ajudam a ampliar a cobertura Wi-Fi em casa ou na empresa.' },
+      { nome: 'Routers Wi-Fi', imagem: '/products/Router.jpg', descricao: 'Liga dispositivos por Wi-Fi e distribui a ligação de internet pelo espaço.' },
+      { nome: 'Sistemas Wi-Fi mesh', imagem: '/products/Wifi mesh.jpg', descricao: 'Pontos de rede que ajudam a ampliar a cobertura Wi-Fi em casa ou na empresa.' },
       { nome: 'Pontos de acesso', imagem: '/products/access-point.jpg', descricao: 'Amplia a cobertura Wi-Fi e conecta mais dispositivos à rede.' },
       { nome: 'Switches de rede', imagem: '/products/network-switch.jpg', descricao: 'Conecta equipamentos por cabo e organiza a rede local.' },
     ] }, // marcas: confirmar
   { id: 'acessorios', icone: '🔌', imagem: '/hero/antenas.png', titulo: 'Cabos, conectores e ferramentas', texto: 'Material para instalação e manutenção de redes.', marcas: [],
     artigos: [
       { nome: 'Cabo de rede UTP', imagem: '/products/networking-concept.jpg', descricao: 'Cabo Ethernet para ligar computadores, câmaras e outros equipamentos de rede.' },
-      { nome: 'Conectores RJ45', imagem: '/products/networking-concept.jpg', descricao: 'Conectores para terminar cabos de rede e montar ligações Ethernet.' },
+      { nome: 'Conectores RJ45', imagem: '/products/Conector RJ-45.jpg', descricao: 'Conectores para terminar cabos de rede e montar ligações Ethernet.' },
       { nome: 'Ferramentas de crimpagem e teste', imagem: '/products/crimping-tools.jpg', descricao: 'Ferramentas para montar conectores e verificar cabos de rede.' },
       { nome: 'Fontes e acessórios de instalação', imagem: '/products/network-installation-tools.jpg', descricao: 'Acessórios de apoio à alimentação, montagem e manutenção de redes.' },
     ] },
