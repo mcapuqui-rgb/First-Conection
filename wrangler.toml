@@ -12,7 +12,7 @@ run_worker_first = ["/api/*", "/media/*"]
 # Base de dados (produtos, novidades, links dos vídeos)
 [[d1_databases]]
 binding = "DB"
-database_name = "first-connection"
+database_name = "first-conection"
 database_id = "COLOQUE-AQUI-O-ID-DO-D1"
 
 # Imagens enviadas pelo painel
