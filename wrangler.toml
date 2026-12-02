@@ -1,5 +1,5 @@
 # O "name" tem de ser igual ao nome do projeto no Cloudflare (Workers & Pages).
-name = "first-connection"
+name = "first-conection"
 main = "worker/index.js"
 compatibility_date = "2025-01-01"
 
