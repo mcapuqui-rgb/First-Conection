@@ -1,0 +1,14 @@
+name = "first-connection"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "dist"
+
+# Base de dados (produtos, novidades, links dos vídeos)
+[[d1_databases]]
+binding = "DB"
+database_name = "first-connection"
+database_id = "COLOQUE-AQUI-O-ID-DO-D1"
+
+# Imagens enviadas pelo painel
+[[kv_namespaces]]
+binding = "MEDIA"
+id = "COLOQUE-AQUI-O-ID-DO-KV"

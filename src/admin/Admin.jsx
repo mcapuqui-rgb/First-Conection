@@ -1,0 +1,311 @@
+import { useCallback, useEffect, useState } from 'react'
+import './admin.css'
+import { categorias } from '../data/site.js'
+import { youtubeId } from '../utils/youtube.js'
+import { formatPreco, formatData } from '../utils/format.js'
+
+async function api(caminho, { json, ...opcoes } = {}) {
+  const r = await fetch(`/api/${caminho}`, {
+    credentials: 'same-origin',
+    ...opcoes,
+    headers: { ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}), ...opcoes.headers },
+    body: json !== undefined ? JSON.stringify(json) : opcoes.body,
+  })
+  let dados = null
+  try { dados = await r.json() } catch { /* sem corpo */ }
+  if (!r.ok) throw Object.assign(new Error(dados?.erro || 'Erro inesperado.'), { status: r.status })
+  return dados
+}
+
+// Reduz a imagem para no máximo 1000 px e JPEG, para ficar leve e carregar depressa.
+function reduzirImagem(ficheiro) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(ficheiro)
+    const img = new Image()
+    img.onload = () => {
+      const escala = Math.min(1, 1000 / Math.max(img.width, img.height))
+      const c = document.createElement('canvas')
+      c.width = Math.round(img.width * escala)
+      c.height = Math.round(img.height * escala)
+      const ctx = c.getContext('2d')
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, c.width, c.height)
+      ctx.drawImage(img, 0, 0, c.width, c.height)
+      URL.revokeObjectURL(url)
+      c.toBlob(b => (b ? resolve(b) : reject(new Error('Não foi possível processar a imagem.'))), 'image/jpeg', 0.85)
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Ficheiro de imagem inválido.')) }
+    img.src = url
+  })
+}
+
+function Aviso({ aviso }) {
+  return aviso ? <div className={`adm__aviso${aviso.ok ? ' adm__aviso--ok' : ''}`} role="alert">{aviso.texto}</div> : null
+}
+
+/* ---------- Login ---------- */
+function Login({ aoEntrar }) {
+  const [usuario, setUsuario] = useState('')
+  const [palavra, setPalavra] = useState('')
+  const [aviso, setAviso] = useState(null)
+  const [a, setA] = useState(false)
+  const entrar = async e => {
+    e.preventDefault()
+    setA(true); setAviso(null)
+    try {
+      await api('login', { method: 'POST', json: { usuario, palavra_passe: palavra } })
+      aoEntrar()
+    } catch (err) { setAviso({ texto: err.message }) }
+    setA(false)
+  }
+  return (
+    <form className="adm adm__login adm__card" onSubmit={entrar}>
+      <h1 style={{ marginBottom: 16 }}>Painel First Connection</h1>
+      <Aviso aviso={aviso} />
+      <label>Utilizador<input type="text" autoComplete="username" value={usuario} onChange={e => setUsuario(e.target.value)} required /></label>
+      <label>Palavra-passe<input type="password" autoComplete="current-password" value={palavra} onChange={e => setPalavra(e.target.value)} required /></label>
+      <button className="adm__btn" disabled={a}>{a ? 'A entrar…' : 'Entrar'}</button>
+    </form>
+  )
+}
+
+/* ---------- Produtos ---------- */
+const produtoVazio = { categoria: categorias[0].id, nome: '', modelo: '', preco: '', descricao: '', imagem: '' }
+
+function FormProduto({ inicial, aoGuardar, aoCancelar, aoErro }) {
+  const [p, setP] = useState({ ...produtoVazio, ...inicial, preco: inicial.preco ?? '' })
+  const [a, setA] = useState(false)
+  const campo = k => e => setP({ ...p, [k]: e.target.value })
+
+  const escolherImagem = async e => {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setA(true)
+    try {
+      const blob = await reduzirImagem(f)
+      const { url } = await api('admin/upload', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } })
+      setP(x => ({ ...x, imagem: url }))
+    } catch (err) { aoErro(err.message) }
+    setA(false)
+  }
+
+  const guardar = async e => {
+    e.preventDefault()
+    setA(true)
+    try {
+      const rota = p.id ? `admin/produtos/${p.id}` : 'admin/produtos'
+      await api(rota, { method: p.id ? 'PUT' : 'POST', json: p })
+      aoGuardar()
+    } catch (err) { aoErro(err.message) }
+    setA(false)
+  }
+
+  return (
+    <form className="adm__card" onSubmit={guardar}>
+      <h2>{p.id ? 'Editar produto' : 'Novo produto'}</h2>
+      <label>Categoria
+        <select value={p.categoria} onChange={campo('categoria')}>
+          {categorias.map(c => <option key={c.id} value={c.id}>{c.titulo}</option>)}
+        </select>
+      </label>
+      <label>Nome<input type="text" value={p.nome} onChange={campo('nome')} maxLength={120} required /></label>
+      <div className="adm__row">
+        <label>Modelo (opcional)<input type="text" value={p.modelo} onChange={campo('modelo')} maxLength={120} /></label>
+        <label>Preço (Kz)<input type="number" min="0" step="1" inputMode="numeric" value={p.preco} onChange={campo('preco')} />
+          <span className="adm__hint">Deixe em branco para mostrar "Sob consulta".</span></label>
+      </div>
+      <label>Descrição<textarea value={p.descricao} onChange={campo('descricao')} maxLength={2000} /></label>
+      <label>Imagem
+        <input type="file" accept="image/*" onChange={escolherImagem} />
+        <span className="adm__hint">É reduzida automaticamente antes de enviar.</span>
+      </label>
+      {p.imagem && <p><img src={p.imagem} alt="" style={{ width: 120, height: 120, objectFit: 'cover', borderRadius: 10 }} /></p>}
+      <div className="adm__actions">
+        <button className="adm__btn" disabled={a}>{a ? 'A processar…' : 'Guardar'}</button>
+        <button type="button" className="adm__btn adm__btn--sec" onClick={aoCancelar}>Cancelar</button>
+      </div>
+    </form>
+  )
+}
+
+function Produtos({ aviso }) {
+  const [lista, setLista] = useState(null)
+  const [edicao, setEdicao] = useState(null)
+  const carregar = useCallback(() => api('admin/produtos').then(setLista).catch(e => aviso(e.message)), [aviso])
+  useEffect(() => { carregar() }, [carregar])
+
+  const apagar = async p => {
+    if (!window.confirm(`Apagar "${p.nome}"?`)) return
+    try { await api(`admin/produtos/${p.id}`, { method: 'DELETE' }); aviso('Produto apagado.', true); carregar() }
+    catch (e) { aviso(e.message) }
+  }
+
+  if (edicao) {
+    return <FormProduto inicial={edicao} aoErro={aviso} aoCancelar={() => setEdicao(null)}
+      aoGuardar={() => { setEdicao(null); aviso('Produto guardado.', true); carregar() }} />
+  }
+  return (
+    <>
+      <div className="adm__actions" style={{ marginBottom: 14 }}>
+        <button className="adm__btn" onClick={() => setEdicao({})}>+ Novo produto</button>
+      </div>
+      {!lista && <p>A carregar…</p>}
+      <ul className="adm__list">
+        {lista?.map(p => (
+          <li className="adm__item" key={p.id}>
+            {p.imagem ? <img src={p.imagem} alt="" /> : <span className="adm__thumb">📦</span>}
+            <div><b>{p.nome}</b><small>{formatPreco(p.preco)}{p.modelo ? ` · ${p.modelo}` : ''} · {categorias.find(c => c.id === p.categoria)?.titulo || p.categoria}</small></div>
+            <button className="adm__btn adm__btn--sec" onClick={() => setEdicao(p)}>Editar</button>
+            <button className="adm__btn adm__btn--del" onClick={() => apagar(p)}>Apagar</button>
+          </li>
+        ))}
+      </ul>
+      {lista?.length === 0 && <p>Ainda não há produtos.</p>}
+    </>
+  )
+}
+
+/* ---------- Novidades ---------- */
+const hoje = () => new Date().toISOString().slice(0, 10)
+
+function Novidades({ aviso }) {
+  const [lista, setLista] = useState(null)
+  const [n, setN] = useState(null)
+  const [a, setA] = useState(false)
+  const carregar = useCallback(() => api('admin/novidades').then(setLista).catch(e => aviso(e.message)), [aviso])
+  useEffect(() => { carregar() }, [carregar])
+
+  const guardar = async e => {
+    e.preventDefault()
+    setA(true)
+    try {
+      await api(n.id ? `admin/novidades/${n.id}` : 'admin/novidades', { method: n.id ? 'PUT' : 'POST', json: n })
+      setN(null); aviso('Notícia guardada.', true); carregar()
+    } catch (err) { aviso(err.message) }
+    setA(false)
+  }
+  const apagar = async x => {
+    if (!window.confirm(`Apagar "${x.titulo}"?`)) return
+    try { await api(`admin/novidades/${x.id}`, { method: 'DELETE' }); aviso('Notícia apagada.', true); carregar() }
+    catch (err) { aviso(err.message) }
+  }
+
+  if (n) {
+    return (
+      <form className="adm__card" onSubmit={guardar}>
+        <h2>{n.id ? 'Editar notícia' : 'Nova notícia'}</h2>
+        <label>Título<input type="text" value={n.titulo} maxLength={140} required onChange={e => setN({ ...n, titulo: e.target.value })} /></label>
+        <label>Data<input type="date" value={n.data} onChange={e => setN({ ...n, data: e.target.value })} /></label>
+        <label>Texto<textarea value={n.texto} maxLength={1500} onChange={e => setN({ ...n, texto: e.target.value })} /></label>
+        <div className="adm__actions">
+          <button className="adm__btn" disabled={a}>Guardar</button>
+          <button type="button" className="adm__btn adm__btn--sec" onClick={() => setN(null)}>Cancelar</button>
+        </div>
+      </form>
+    )
+  }
+  return (
+    <>
+      <div className="adm__actions" style={{ marginBottom: 14 }}>
+        <button className="adm__btn" onClick={() => setN({ titulo: '', texto: '', data: hoje() })}>+ Nova notícia</button>
+      </div>
+      {!lista && <p>A carregar…</p>}
+      <ul className="adm__list">
+        {lista?.map(x => (
+          <li className="adm__item" key={x.id}>
+            <div><b>{x.titulo}</b><small>{formatData(x.data)}</small></div>
+            <button className="adm__btn adm__btn--sec" onClick={() => setN(x)}>Editar</button>
+            <button className="adm__btn adm__btn--del" onClick={() => apagar(x)}>Apagar</button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/* ---------- Vídeos (3 links do YouTube) ---------- */
+const VIDEOS = [
+  ['servicos', 'Nossos serviços'],
+  ['sobre', 'Sobre a First Connection'],
+  ['formacao', 'Formação e capacitação'],
+]
+
+function Videos({ aviso }) {
+  const [v, setV] = useState(null)
+  const [a, setA] = useState(false)
+  useEffect(() => { api('admin/videos').then(setV).catch(e => aviso(e.message)) }, [aviso])
+  if (!v) return <p>A carregar…</p>
+
+  const guardar = async e => {
+    e.preventDefault()
+    setA(true)
+    try { await api('admin/videos', { method: 'PUT', json: v }); aviso('Vídeos guardados.', true) }
+    catch (err) { aviso(err.message) }
+    setA(false)
+  }
+  return (
+    <form className="adm__card" onSubmit={guardar}>
+      <h2>Vídeos de apresentação</h2>
+      <p className="adm__hint" style={{ marginBottom: 16 }}>Cole o link do vídeo no YouTube. Deixe em branco para esconder o vídeo dessa secção.</p>
+      {VIDEOS.map(([k, nome]) => {
+        const id = youtubeId(v[k])
+        return (
+          <label key={k}>{nome}
+            <input type="url" placeholder="https://www.youtube.com/watch?v=…" value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })} />
+            {v[k] && !id && <span className="adm__hint" style={{ color: '#b42318' }}>Este link não parece ser do YouTube.</span>}
+            {id && <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" style={{ marginTop: 8, width: 160, borderRadius: 8 }} />}
+          </label>
+        )
+      })}
+      <button className="adm__btn" disabled={a}>{a ? 'A guardar…' : 'Guardar vídeos'}</button>
+    </form>
+  )
+}
+
+/* ---------- Painel ---------- */
+export default function Admin() {
+  const [sessao, setSessao] = useState('a-verificar')
+  const [aba, setAba] = useState('produtos')
+  const [aviso, setAviso] = useState(null)
+
+  useEffect(() => {
+    document.title = 'Painel · First Connection'
+    const meta = document.createElement('meta')
+    meta.name = 'robots'; meta.content = 'noindex,nofollow'
+    document.head.appendChild(meta)
+    api('me').then(() => setSessao('ok')).catch(() => setSessao('login'))
+    return () => meta.remove()
+  }, [])
+
+  const mostrar = useCallback((texto, ok = false) => {
+    setAviso({ texto, ok })
+    if (texto.includes('Sessão expirada')) setSessao('login')
+  }, [])
+
+  const sair = async () => { await api('logout', { method: 'POST' }).catch(() => {}); setSessao('login') }
+
+  if (sessao === 'a-verificar') return null
+  if (sessao === 'login') return <Login aoEntrar={() => { setAviso(null); setSessao('ok') }} />
+
+  const abas = [['produtos', 'Produtos'], ['novidades', 'Novidades'], ['videos', 'Vídeos']]
+  return (
+    <div className="adm">
+      <div className="adm__top">
+        <h1>Painel First Connection</h1>
+        <div className="adm__actions">
+          <a className="adm__btn adm__btn--sec" href="/" style={{ textDecoration: 'none' }}>Ver site</a>
+          <button className="adm__btn adm__btn--sec" onClick={sair}>Sair</button>
+        </div>
+      </div>
+      <div className="adm__tabs" role="tablist">
+        {abas.map(([id, nome]) => (
+          <button key={id} className="adm__tab" aria-pressed={aba === id} onClick={() => { setAba(id); setAviso(null) }}>{nome}</button>
+        ))}
+      </div>
+      <Aviso aviso={aviso} />
+      {aba === 'produtos' && <Produtos aviso={mostrar} />}
+      {aba === 'novidades' && <Novidades aviso={mostrar} />}
+      {aba === 'videos' && <Videos aviso={mostrar} />}
+    </div>
+  )
+}

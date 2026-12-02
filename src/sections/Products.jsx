@@ -1,15 +1,57 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categorias } from '../data/site.js'
 import { waLink } from '../utils/whatsapp.js'
+import { formatPreco } from '../utils/format.js'
+import { useContent } from '../hooks/useContent.js'
 import Section from '../components/Section.jsx'
 import Button from '../components/Button.jsx'
 
-export default function Products() {
-  const [ativa, setAtiva] = useState('todas')
-  const [expandido, setExpandido] = useState('')
-  const visiveis = ativa === 'todas' ? categorias : categorias.filter(c => c.id === ativa)
+const nomeCategoria = id => categorias.find(c => c.id === id)?.titulo || ''
+
+function Detalhes({ produto, aoFechar }) {
+  const fechar = useRef(null)
+  useEffect(() => {
+    const anterior = document.activeElement
+    fechar.current?.focus()
+    const tecla = e => e.key === 'Escape' && aoFechar()
+    document.addEventListener('keydown', tecla)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', tecla)
+      document.body.style.overflow = ''
+      anterior?.focus?.()
+    }
+  }, [aoFechar])
+
+  const { nome, modelo, preco, descricao, imagem, categoria } = produto
   return (
-    <Section id="produtos" alt titulo="Produtos por categoria" subtitulo="Escolha uma categoria para ver os equipamentos disponíveis, com o aconselhamento de quem instala.">
+    <div className="mk-overlay" onClick={e => e.target === e.currentTarget && aoFechar()}>
+      <div className="mk-detail" role="dialog" aria-modal="true" aria-label={nome}>
+        <button ref={fechar} className="mk-detail__close" type="button" aria-label="Fechar" onClick={aoFechar}>×</button>
+        <div className="mk-detail__img">{imagem && <img src={imagem} alt={nome} />}</div>
+        <div className="mk-detail__body">
+          <p className="mk-detail__price">{formatPreco(preco)}</p>
+          <h3>{nome}</h3>
+          {modelo && <p className="mk-detail__model">Modelo: {modelo}</p>}
+          {nomeCategoria(categoria) && <p className="mk-detail__cat">{nomeCategoria(categoria)}</p>}
+          {descricao && <p className="mk-detail__desc">{descricao}</p>}
+          <a className="mk-detail__cta" href={waLink(`Olá, gostaria de um orçamento para: ${nome}${modelo ? ` (${modelo})` : ''}.`)} target="_blank" rel="noopener noreferrer">
+            Pedir orçamento no WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function Products() {
+  const { produtos, pronto } = useContent()
+  const [ativa, setAtiva] = useState('todas')
+  const [aberto, setAberto] = useState(null)
+  const lista = produtos.filter(p => ativa === 'todas' || p.categoria === ativa)
+
+  return (
+    <Section id="produtos" alt titulo="Produtos por categoria" subtitulo="Escolha uma categoria e toque num produto para ver os detalhes.">
       <div className="cats" role="group" aria-label="Categorias de produtos">
         <button className="cat" aria-pressed={ativa === 'todas'} onClick={() => setAtiva('todas')}>Todas</button>
         {categorias.map(c => (
@@ -17,47 +59,24 @@ export default function Products() {
         ))}
       </div>
 
-      {visiveis.map(c => (
-        <div className="catblock" key={c.id}>
-          <div className="cathead">
-            <div className="ico" aria-hidden="true">{c.icone}</div>
-            <h3>{c.titulo}</h3>
-          </div>
-          <p className="sub" style={{ margin: '0 0 6px' }}>{c.texto}</p>
-          {c.marcas.length > 0 && <p className="brands">Marcas: {c.marcas.join(' · ')}</p>}
-          <div className="grid">
-            {c.artigos.map(artigo => {
-              const { nome, imagem, descricao } = artigo
-              const chave = `${c.id}:${nome}`
-              const aberto = expandido === chave
-              return (
-                <article className={`product-card${aberto ? ' is-open' : ''}`} key={chave}>
-                  <button
-                    className="product-card__trigger"
-                    type="button"
-                    aria-expanded={aberto}
-                    onClick={() => setExpandido(aberto ? '' : chave)}
-                  >
-                    <img src={imagem || c.imagem} alt="" loading="lazy" />
-                    <span>{nome}</span>
-                  </button>
-                  <div className="product-card__details">
-                    <button className="product-card__close" type="button" aria-label={`Fechar detalhes de ${nome}`} onClick={event => {
-                      setExpandido('')
-                      event.currentTarget.closest('.product-card')?.querySelector('.product-card__trigger')?.focus()
-                    }}>×</button>
-                    <h3>{nome}</h3>
-                    <p>{descricao || c.texto}</p>
-                    <a href={waLink(`Olá, gostaria de um orçamento para: ${nome} (${c.titulo}).`)} target="_blank" rel="noopener noreferrer">Pedir orçamento</a>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      ))}
+      {!pronto && <p className="sub">A carregar produtos…</p>}
+      {pronto && lista.length === 0 && <p className="sub">Ainda não há produtos nesta categoria.</p>}
 
-      <p>Não encontra o que procura? <Button href={waLink()} variant="b2">Perguntar no WhatsApp</Button></p>
+      <div className="mk-grid">
+        {lista.map(p => (
+          <button key={p.id} className="mk-card" type="button" onClick={() => setAberto(p)}>
+            <span className="mk-card__img">
+              {p.imagem ? <img src={p.imagem} alt="" loading="lazy" /> : <span aria-hidden="true">📦</span>}
+            </span>
+            <span className="mk-card__price">{formatPreco(p.preco)}</span>
+            <span className="mk-card__name">{p.nome}</span>
+          </button>
+        ))}
+      </div>
+
+      {aberto && <Detalhes produto={aberto} aoFechar={() => setAberto(null)} />}
+
+      <p style={{ marginTop: 24 }}>Não encontra o que procura? <Button href={waLink()} variant="b2">Perguntar no WhatsApp</Button></p>
     </Section>
   )
 }

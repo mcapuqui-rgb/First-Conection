@@ -1,0 +1,22 @@
+-- Gerado por scripts/gerar-seed.mjs
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('cameras', 'Câmaras tipo domo', '', NULL, 'Formato discreto para vigilância de espaços interiores e exteriores.', '/products/camera-dome.jpg', 1);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('cameras', 'Câmaras tipo bullet', '', NULL, 'Formato cilíndrico indicado para monitorizar entradas e áreas exteriores.', '/products/camera-bullet.jpg', 2);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('cameras', 'Câmaras PTZ (rotativas)', '', NULL, 'Câmara motorizada para acompanhar áreas amplas com rotação e aproximação.', '/products/camera-ptz.jpg', 3);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('cameras', 'Câmaras Wi-Fi para interior', '', NULL, 'Câmara sem fios para monitorização remota através da rede Wi-Fi.', '/products/camera-wifi.jpg', 4);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('gravadores', 'NVR para câmaras IP', '', NULL, 'Gravador para gerir e guardar imagens de câmaras IP.', '/products/nvr-ip.jpg', 5);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('gravadores', 'DVR para câmaras analógicas', '', NULL, 'Gravador para centralizar a gravação e consulta de câmaras analógicas.', '/products/dvr.jpg', 6);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('gravadores', 'Discos rígidos de videovigilância', '', NULL, 'Armazenamento dedicado às gravações contínuas de videovigilância.', '/products/surveillance-hdd.jpg', 7);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('routers', 'Routers Wi-Fi', '', NULL, 'Liga dispositivos por Wi-Fi e distribui a ligação de internet pelo espaço.', '/products/Router.jpg', 8);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('routers', 'Sistemas Wi-Fi mesh', '', NULL, 'Pontos de rede que ajudam a ampliar a cobertura Wi-Fi em casa ou na empresa.', '/products/Wifi mesh.jpg', 9);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('routers', 'Pontos de acesso', '', NULL, 'Amplia a cobertura Wi-Fi e conecta mais dispositivos à rede.', '/products/access-point.jpg', 10);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('routers', 'Switches de rede', '', NULL, 'Conecta equipamentos por cabo e organiza a rede local.', '/products/network-switch.jpg', 11);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('acessorios', 'Cabo de rede UTP', '', NULL, 'Cabo Ethernet para ligar computadores, câmaras e outros equipamentos de rede.', '/products/networking-concept.jpg', 12);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('acessorios', 'Conectores RJ45', '', NULL, 'Conectores para terminar cabos de rede e montar ligações Ethernet.', '/products/Conector RJ-45.jpg', 13);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('acessorios', 'Ferramentas de crimpagem e teste', '', NULL, 'Ferramentas para montar conectores e verificar cabos de rede.', '/products/crimping-tools.jpg', 14);
+INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES ('acessorios', 'Fontes e acessórios de instalação', '', NULL, 'Acessórios de apoio à alimentação, montagem e manutenção de redes.', '/products/network-installation-tools.jpg', 15);
+INSERT INTO novidades (data, titulo, texto) VALUES ('2026-11-04', 'Novembro Azul', 'A First Connection junta-se à causa da prevenção e cuidado do homem.');
+INSERT INTO novidades (data, titulo, texto) VALUES ('2026-11-04', 'Saúde e bem-estar masculino', 'Dicas de atividade física, alimentação e saúde mental.');
+INSERT INTO novidades (data, titulo, texto) VALUES ('2026-10-26', 'Estágio profissional', 'Convite a estudantes do Instituto Politécnico da Humpata.');
+INSERT OR IGNORE INTO definicoes (chave, valor) VALUES ('servicos', '');
+INSERT OR IGNORE INTO definicoes (chave, valor) VALUES ('sobre', '');
+INSERT OR IGNORE INTO definicoes (chave, valor) VALUES ('formacao', '');

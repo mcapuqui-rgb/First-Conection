@@ -1,0 +1,30 @@
+.adm{max-width:960px;margin:0 auto;padding:20px 16px 60px;font-family:var(--body);color:var(--txt)}
+.adm *{box-sizing:border-box}
+.adm h1{font:700 22px var(--head);margin:0}
+.adm h2{font:600 18px var(--head);margin:0 0 12px}
+.adm__top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.adm__tabs{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto}
+.adm button,.adm select,.adm input,.adm textarea{font:inherit}
+.adm__tab{border:1px solid var(--line);background:var(--bg);color:var(--txt);border-radius:999px;padding:8px 16px;cursor:pointer}
+.adm__tab[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
+.adm__btn{border:0;border-radius:10px;padding:10px 16px;background:var(--pri);color:#fff;font-weight:600;cursor:pointer}
+.adm__btn:disabled{opacity:.6;cursor:wait}
+.adm__btn--sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.adm__btn--del{background:#b42318}
+.adm__aviso{padding:10px 14px;border-radius:10px;margin-bottom:14px;background:#fee4e2;color:#7a271a}
+.adm__aviso--ok{background:#dcfae6;color:#074d31}
+.adm__card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.adm label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+.adm input[type=text],.adm input[type=password],.adm input[type=number],.adm input[type=date],.adm input[type=url],.adm select,.adm textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--txt)}
+.adm textarea{min-height:100px;resize:vertical}
+.adm__row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.adm__actions{display:flex;gap:10px;flex-wrap:wrap}
+.adm__list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.adm__item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.adm__item img,.adm__thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--bg);flex:none;display:grid;place-items:center}
+.adm__item div{flex:1;min-width:0}
+.adm__item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm__item small{color:var(--mut)}
+.adm__login{max-width:380px;margin:12vh auto}
+.adm__hint{font-size:13px;color:var(--mut);font-weight:400;margin:4px 0 0}
+@media (max-width:560px){.adm__row{grid-template-columns:1fr}.adm__item{flex-wrap:wrap}}

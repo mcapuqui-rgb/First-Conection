@@ -1,6 +1,26 @@
-# First Connection – site (React + Vite)
+# First Connection – site + painel (React + Vite + Cloudflare)
+
     npm install
-    npm run dev      # desenvolvimento
-    npm run build    # produção (pasta dist)
-Todo o conteúdo está em `src/data/site.js`. Produtos por categoria: array `categorias`.
-Itens por confirmar com o cliente estão marcados com "confirmar".
+    npm run dev       # só o site (usa o conteúdo de src/data/site.js como reserva)
+    npm run cf:dev    # site + API + painel em /admin (precisa de .dev.vars)
+
+## Como funciona
+- **Painel:** `/admin` (login). Gere **Produtos**, **Novidades** e os **3 vídeos do YouTube** (Serviços, Sobre, Formação).
+- **Produtos:** cards estilo Facebook. No site mostram só preço e nome; ao tocar abre modelo (opcional), descrição e botão de WhatsApp.
+- **Vídeos:** só links do YouTube (nada é guardado no Cloudflare).
+- **Dados:** Cloudflare D1 (`schema.sql`, `seed.sql`). **Imagens dos produtos:** Cloudflare KV (`MEDIA`), reduzidas no navegador antes do envio.
+- **Login:** segredos `ADMIN_USER`, `ADMIN_PASSWORD` e `SESSION_SECRET` (não ficam no código).
+
+## Configuração (uma vez, no Cloudflare, sem cartão)
+1. `npx wrangler login`
+2. `npx wrangler d1 create first-connection` → copie o `database_id` para `wrangler.toml`
+3. `npx wrangler kv namespace create MEDIA` → copie o `id` para `wrangler.toml`
+4. `npx wrangler d1 execute first-connection --remote --file=schema.sql`
+5. `npx wrangler d1 execute first-connection --remote --file=seed.sql` (importa os produtos e novidades atuais)
+6. No painel do Cloudflare (Pages → projeto → Settings → Variables and Secrets) crie os segredos
+   `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET` (texto aleatório com +32 caracteres).
+7. Em Settings → Bindings, ligue o D1 como `DB` e o KV como `MEDIA` (se não vierem do `wrangler.toml`).
+8. `npm run cf:deploy`
+
+Para testar localmente: copie `.dev.vars.example` para `.dev.vars` e rode `npm run cf:dev`
+(na primeira vez: `npx wrangler d1 execute first-connection --local --file=schema.sql` e o mesmo com `seed.sql`).

@@ -1,0 +1,4 @@
+# Copie para .dev.vars (não vai para o GitHub) e use apenas em desenvolvimento local.
+ADMIN_USER=admin
+ADMIN_PASSWORD=troque-esta-palavra-passe
+SESSION_SECRET=texto-aleatorio-comprido-com-mais-de-32-caracteres
