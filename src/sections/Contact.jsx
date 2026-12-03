@@ -43,6 +43,16 @@ export default function Contact() {
           <a href={site.mapa}><Card><small>Loja · ver no mapa</small><b>{site.morada}</b></Card></a>
         </div>
       </div>
+      <div className="contact-map">
+        <h3>Encontre-nos no mapa</h3>
+        <iframe
+          src={site.mapaEmbed}
+          title="Localização da First Connection no Google Maps"
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          allowFullScreen
+        />
+      </div>
     </Section>
   )
 }

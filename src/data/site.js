@@ -7,6 +7,7 @@ export const site = {
   email: 'firconlda@gmail.com', // confirmar
   morada: 'Comandante Nzanji (antes do Desvio da N’gola), Lubango',
   mapa: 'https://www.google.com/maps/search/?api=1&query=First+Connection+Comandante+Nzanji+Lubango',
+  mapaEmbed: 'https://maps.google.com/maps?q=First+Connection+Comandante+Nzanji+Lubango&output=embed',
   facebook: 'https://web.facebook.com/profile.php?id=61580058802339',
   instagram: 'https://www.instagram.com/firstconnection/',
   tiktok: 'https://www.tiktok.com/@oficialfirst.connection',
@@ -97,6 +98,15 @@ export const processo = [
 
 export const formacao = {
   texto: 'Desenvolvemos ações de formação e capacitação técnica, com foco na transmissão de conhecimentos, no desenvolvimento de competências práticas e na preparação de profissionais qualificados.',
+  pontos: [
+    'Fundamentos de redes e endereçamento IP',
+    'Montagem, crimpagem e teste de cabos de rede',
+    'Instalação e configuração de routers, switches e pontos de acesso Wi-Fi',
+    'Instalação e configuração de câmaras CCTV e sistemas IP',
+    'Configuração de acesso remoto e boas práticas de segurança',
+    'Identificação de falhas, manutenção e suporte técnico',
+  ],
+  abrangencia: 'E muito mais!',
   mensagem: 'Olá, gostaria de saber mais sobre as ações de formação e capacitação técnica da First Connection.',
 }
 

@@ -8,7 +8,6 @@ const iso = t => {
   const m = /^(\d{1,2}) (\w{3}) (\d{4})$/.exec(t)
   return m ? `${m[3]}-${String(meses[m[2]]).padStart(2, '0')}-${m[1].padStart(2, '0')}` : new Date().toISOString().slice(0, 10)
 }
-
 const linhas = ['-- Gerado por scripts/gerar-seed.mjs']
 let ordem = 0
 for (const c of categorias)

@@ -91,6 +91,12 @@ header nav a.active{font-weight:700}
 .video-embed iframe,.video-embed button{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;background:none;cursor:pointer}
 .video-embed img{width:100%;height:100%;object-fit:cover}
 .video-embed__play{position:absolute;inset:0;margin:auto;width:68px;height:68px;display:grid;place-items:center;border-radius:50%;background:rgba(255,0,0,.9);color:#fff;font-size:26px;padding-left:4px}
+.training-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px}
+.training-topics h3{margin-bottom:12px}
+.training-topics ul{display:grid;gap:8px}
+.training-topics p{margin:14px 0 0;color:var(--mut);font-size:14px}
+.training-layout .video-embed{max-width:none;margin:0}
+@media (max-width:720px){.training-layout{grid-template-columns:1fr}}
 /* Processo, FAQ, Novidades */
 .steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;padding:0;list-style:none;margin:0}
 .steps li{counter-increment:s;border-left:3px solid var(--acc);padding-left:14px}
@@ -110,6 +116,9 @@ textarea{min-height:110px}
 @media (max-width:560px){.two{grid-template-columns:1fr}}
 .cards a{display:block;text-decoration:none;margin-bottom:10px}
 .cards small{display:block;color:var(--mut)}
+.contact-map{margin-top:24px}
+.contact-map h3{margin-bottom:12px}
+.contact-map iframe{display:block;width:100%;height:360px;border:0;border-radius:var(--r);background:var(--card)}
 .status{font-size:14px;min-height:20px}
 /* Rodapé e WhatsApp */
 footer{background:var(--footer-bg);color:var(--footer-text);padding:32px 0;font-size:14px}

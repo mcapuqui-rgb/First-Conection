@@ -8,7 +8,16 @@ export default function Training() {
   const { videos } = useContent()
   return (
     <Section id="formacao" titulo="Formação e capacitação técnica" subtitulo={formacao.texto}>
-      <VideoEmbed url={videos.formacao} titulo="Formação e capacitação técnica" />
+      <div className="training-layout">
+        <div className="training-topics card">
+          <h3>Temas que podem ser abordados</h3>
+          <ul>
+            {formacao.pontos.map(ponto => <li key={ponto}>{ponto}</li>)}
+          </ul>
+          <p>{formacao.abrangencia}</p>
+        </div>
+        <VideoEmbed url={videos.formacao} titulo="Formação e capacitação técnica" />
+      </div>
       <Button href={waLink(formacao.mensagem)}>Contactar</Button>
     </Section>
   )
