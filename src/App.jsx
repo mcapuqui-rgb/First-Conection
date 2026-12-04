@@ -1,5 +1,6 @@
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
+import LoadingScreen from './components/LoadingScreen.jsx'
 import WhatsAppFab from './components/WhatsAppFab.jsx'
 import Hero from './sections/Hero.jsx'
 import Services from './sections/Services.jsx'
@@ -14,6 +15,7 @@ import Contact from './sections/Contact.jsx'
 export default function App() {
   return (
     <>
+      <LoadingScreen />
       <Header />
       <main>
         <Hero />

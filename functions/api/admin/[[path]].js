@@ -16,6 +16,61 @@ async function apagarImagem(env, url) {
   if (m) await env.MEDIA.delete(`img:${m[1]}`)
 }
 
+/* ---------- Categorias ---------- */
+function lerCategoria(b) {
+  const nome = String(b?.nome ?? '').trim()
+  const icone = txt(b?.icone, 8) || '📦'
+  if (!nome) return { erro: 'O nome da categoria é obrigatório.' }
+  if (nome.length > 80) return { erro: 'O nome da categoria deve ter no máximo 80 caracteres.' }
+  const id = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40)
+  if (!id) return { erro: 'O nome da categoria deve conter letras ou números.' }
+  return { d: { id, nome, icone } }
+}
+
+async function categorias(request, env, id) {
+  if (request.method === 'GET') {
+    const r = await env.DB.prepare(
+      'SELECT c.id, c.nome, c.icone, c.ordem, COUNT(p.id) AS quantidade_produtos FROM categorias c LEFT JOIN produtos p ON p.categoria = c.id GROUP BY c.id ORDER BY c.ordem, c.nome'
+    ).all()
+    return json(r.results)
+  }
+  if (request.method === 'POST') {
+    const { d, erro } = lerCategoria(await request.json())
+    if (erro) return json({ erro }, 400)
+    const existente = await env.DB.prepare('SELECT id FROM categorias WHERE id = ? OR nome = ?').bind(d.id, d.nome).first()
+    if (existente) return json({ erro: 'Já existe uma categoria com esse nome ou identificador.' }, 409)
+    const ordem = await env.DB.prepare('SELECT COALESCE(MAX(ordem), 0) + 1 AS ordem FROM categorias').first()
+    await env.DB.prepare('INSERT INTO categorias (id, nome, icone, ordem) VALUES (?, ?, ?, ?)')
+      .bind(d.id, d.nome, d.icone, ordem.ordem).run()
+    return json({ ...d, ordem: ordem.ordem, quantidade_produtos: 0 }, 201)
+  }
+  if (request.method === 'PUT' && id) {
+    const { d, erro } = lerCategoria(await request.json())
+    if (erro) return json({ erro }, 400)
+    const atual = await env.DB.prepare('SELECT id FROM categorias WHERE id = ?').bind(id).first()
+    if (!atual) return json({ erro: 'Categoria não encontrada.' }, 404)
+    const duplicada = await env.DB.prepare('SELECT id FROM categorias WHERE nome = ? AND id != ?').bind(d.nome, id).first()
+    if (duplicada) return json({ erro: 'Já existe uma categoria com esse nome.' }, 409)
+    await env.DB.prepare('UPDATE categorias SET nome = ?, icone = ? WHERE id = ?').bind(d.nome, d.icone, id).run()
+    return json({ id, nome: d.nome, icone: d.icone })
+  }
+  if (request.method === 'DELETE' && id) {
+    const atual = await env.DB.prepare('SELECT id FROM categorias WHERE id = ?').bind(id).first()
+    if (!atual) return json({ erro: 'Categoria não encontrada.' }, 404)
+    const produtos = await env.DB.prepare('SELECT COUNT(*) AS total FROM produtos WHERE categoria = ?').bind(id).first()
+    if (Number(produtos.total) > 0) {
+      return json({ erro: 'Não é possível apagar uma categoria que ainda tem produtos. Mova ou apague os produtos primeiro.' }, 409)
+    }
+    const removida = await env.DB.prepare(
+      'DELETE FROM categorias WHERE id = ? AND NOT EXISTS (SELECT 1 FROM produtos WHERE categoria = ?)'
+    ).bind(id, id).run()
+    if (!removida.meta.changes) return json({ erro: 'A categoria já tem produtos e não pode ser apagada.' }, 409)
+    return json({ ok: true })
+  }
+  return json({ erro: 'Método não permitido' }, 405)
+}
+
 /* ---------- Produtos ---------- */
 function lerProduto(b) {
   const d = {
@@ -43,17 +98,21 @@ async function produtos(request, env, id) {
   if (m === 'POST' || m === 'PUT') {
     const { d, erro } = lerProduto(await request.json())
     if (erro) return json({ erro }, 400)
+    const categoria = await env.DB.prepare('SELECT id FROM categorias WHERE id = ?').bind(d.categoria).first()
+    if (!categoria) return json({ erro: 'Escolha uma categoria existente.' }, 400)
     if (m === 'POST') {
       const r = await env.DB.prepare(
-        'INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) VALUES (?,?,?,?,?,?,0)'
-      ).bind(d.categoria, d.nome, d.modelo, d.preco, d.descricao, d.imagem).run()
+        'INSERT INTO produtos (categoria, nome, modelo, preco, descricao, imagem, ordem) SELECT ?,?,?,?,?,?,0 WHERE EXISTS (SELECT 1 FROM categorias WHERE id = ?)'
+      ).bind(d.categoria, d.nome, d.modelo, d.preco, d.descricao, d.imagem, d.categoria).run()
+      if (!r.meta.changes) return json({ erro: 'A categoria selecionada já não existe.' }, 400)
       return json({ id: r.meta.last_row_id, ...d }, 201)
     }
     const antigo = await env.DB.prepare('SELECT imagem FROM produtos WHERE id = ?').bind(id).first()
     if (!antigo) return json({ erro: 'Produto não encontrado.' }, 404)
-    await env.DB.prepare(
-      'UPDATE produtos SET categoria=?, nome=?, modelo=?, preco=?, descricao=?, imagem=? WHERE id=?'
-    ).bind(d.categoria, d.nome, d.modelo, d.preco, d.descricao, d.imagem, id).run()
+    const r = await env.DB.prepare(
+      'UPDATE produtos SET categoria=?, nome=?, modelo=?, preco=?, descricao=?, imagem=? WHERE id=? AND EXISTS (SELECT 1 FROM categorias WHERE id = ?)'
+    ).bind(d.categoria, d.nome, d.modelo, d.preco, d.descricao, d.imagem, id, d.categoria).run()
+    if (!r.meta.changes) return json({ erro: 'A categoria selecionada já não existe.' }, 400)
     if (antigo.imagem !== d.imagem) await apagarImagem(env, antigo.imagem)
     return json({ id: Number(id), ...d })
   }
@@ -201,6 +260,7 @@ export async function onRequest({ request, env, params }) {
   const [recurso, id] = [].concat(params.path || [])
   try {
     if (recurso === 'produtos') return await produtos(request, env, id)
+    if (recurso === 'categorias') return await categorias(request, env, id)
     if (recurso === 'novidades') return await novidades(request, env, id)
     if (recurso === 'videos') return await videos(request, env)
     if (recurso === 'upload') return await upload(request, env)

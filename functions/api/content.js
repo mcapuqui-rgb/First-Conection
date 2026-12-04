@@ -1,9 +1,10 @@
 import { json } from '../../server/http.js'
 
-// Conteúdo público do site (produtos, novidades e vídeos).
+// Conteúdo público do site (categorias, produtos, novidades e vídeos).
 export async function onRequestGet({ env }) {
   try {
-    const [p, n, d] = await Promise.all([
+    const [c, p, n, d] = await Promise.all([
+      env.DB.prepare('SELECT id, nome, icone, ordem FROM categorias ORDER BY ordem, nome').all(),
       env.DB.prepare('SELECT id, categoria, nome, modelo, preco, descricao, imagem FROM produtos ORDER BY ordem, id DESC').all(),
       env.DB.prepare('SELECT id, data, titulo, texto FROM novidades ORDER BY data DESC, id DESC').all(),
       env.DB.prepare('SELECT chave, valor FROM definicoes').all(),
@@ -15,7 +16,7 @@ export async function onRequestGet({ env }) {
       if (tipo === undefined) videos[slot].youtube = r.valor
       else if (tipo === 'video' || tipo === 'poster') videos[slot][tipo] = r.valor
     }
-    return json({ produtos: p.results, novidades: n.results, videos }, 200, { 'Cache-Control': 'public, max-age=30' })
+    return json({ categorias: c.results, produtos: p.results, novidades: n.results, videos }, 200, { 'Cache-Control': 'public, max-age=30' })
   } catch {
     return json({ erro: 'Conteúdo indisponível' }, 500)
   }

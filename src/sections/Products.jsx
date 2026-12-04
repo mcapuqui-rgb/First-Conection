@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { categorias } from '../data/site.js'
 import { waLink } from '../utils/whatsapp.js'
 import { formatPreco } from '../utils/format.js'
 import { useContent } from '../hooks/useContent.js'
 import Section from '../components/Section.jsx'
 import Button from '../components/Button.jsx'
 
-const nomeCategoria = id => categorias.find(c => c.id === id)?.titulo || ''
-
-function Detalhes({ produto, aoFechar }) {
+function Detalhes({ produto, categorias, aoFechar }) {
   const fechar = useRef(null)
   useEffect(() => {
     const anterior = document.activeElement
@@ -24,6 +21,7 @@ function Detalhes({ produto, aoFechar }) {
   }, [aoFechar])
 
   const { nome, modelo, preco, descricao, imagem, categoria } = produto
+  const nomeCategoria = categorias.find(c => c.id === categoria)?.nome
   return (
     <div className="mk-overlay" onClick={e => e.target === e.currentTarget && aoFechar()}>
       <div className="mk-detail" role="dialog" aria-modal="true" aria-label={nome}>
@@ -33,7 +31,7 @@ function Detalhes({ produto, aoFechar }) {
           <p className="mk-detail__price">{formatPreco(preco)}</p>
           <h3>{nome}</h3>
           {modelo && <p className="mk-detail__model">Modelo: {modelo}</p>}
-          {nomeCategoria(categoria) && <p className="mk-detail__cat">{nomeCategoria(categoria)}</p>}
+          {nomeCategoria && <p className="mk-detail__cat">{nomeCategoria}</p>}
           {descricao && <p className="mk-detail__desc">{descricao}</p>}
           <a className="mk-detail__cta" href={waLink(`Olá, gostaria de um orçamento para: ${nome}${modelo ? ` (${modelo})` : ''}.`)} target="_blank" rel="noopener noreferrer">
             Pedir orçamento no WhatsApp
@@ -45,7 +43,7 @@ function Detalhes({ produto, aoFechar }) {
 }
 
 export default function Products() {
-  const { produtos, pronto } = useContent()
+  const { produtos, categorias, pronto } = useContent()
   const [ativa, setAtiva] = useState('todas')
   const [aberto, setAberto] = useState(null)
   const lista = produtos.filter(p => ativa === 'todas' || p.categoria === ativa)
@@ -55,7 +53,9 @@ export default function Products() {
       <div className="cats" role="group" aria-label="Categorias de produtos">
         <button className="cat" aria-pressed={ativa === 'todas'} onClick={() => setAtiva('todas')}>Todas</button>
         {categorias.map(c => (
-          <button key={c.id} className="cat" aria-pressed={ativa === c.id} onClick={() => setAtiva(c.id)}>{c.titulo}</button>
+          <button key={c.id} className="cat" aria-pressed={ativa === c.id} onClick={() => setAtiva(c.id)}>
+            <span aria-hidden="true">{c.icone || '📦'} </span>{c.nome}
+          </button>
         ))}
       </div>
 
@@ -74,7 +74,7 @@ export default function Products() {
         ))}
       </div>
 
-      {aberto && <Detalhes produto={aberto} aoFechar={() => setAberto(null)} />}
+      {aberto && <Detalhes produto={aberto} categorias={categorias} aoFechar={() => setAberto(null)} />}
 
       <p style={{ marginTop: 24 }}>Não encontra o que procura? <Button href={waLink()} variant="b2">Perguntar no WhatsApp</Button></p>
     </Section>

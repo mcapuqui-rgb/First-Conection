@@ -13,6 +13,9 @@ export const site = {
   tiktok: 'https://www.tiktok.com/@oficialfirst.connection',
 }
 
+// Multiplicador: 1 = normal, 2 = duas vezes mais rápida, 0.5 = metade.
+export const loadingAnimationSpeed = 1
+
 export function isFestiveSeason(date = new Date()) {
   const month = date.getMonth()
   const day = date.getDate()

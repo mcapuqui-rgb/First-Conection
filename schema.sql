@@ -9,6 +9,17 @@ CREATE TABLE IF NOT EXISTS produtos (
   ordem INTEGER NOT NULL DEFAULT 0,
   criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS categorias (
+  id TEXT PRIMARY KEY,
+  nome TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  icone TEXT NOT NULL DEFAULT '📦',
+  ordem INTEGER NOT NULL DEFAULT 0
+);
+INSERT OR IGNORE INTO categorias (id, nome, icone, ordem) VALUES
+  ('cameras', 'Câmaras IP e CCTV', '📹', 1),
+  ('gravadores', 'Gravadores (NVR e DVR)', '💾', 2),
+  ('routers', 'Routers e Wi-Fi mesh', '📶', 3),
+  ('acessorios', 'Cabos, conectores e ferramentas', '🔌', 4);
 CREATE TABLE IF NOT EXISTS novidades (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   data TEXT NOT NULL,                  -- AAAA-MM-DD

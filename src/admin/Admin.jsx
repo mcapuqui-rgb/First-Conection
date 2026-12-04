@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import './admin.css'
-import { categorias } from '../data/site.js'
 import { youtubeId } from '../utils/youtube.js'
 import { formatPreco, formatData } from '../utils/format.js'
 
@@ -70,9 +69,8 @@ function Login({ aoEntrar }) {
 }
 
 /* ---------- Produtos ---------- */
-const produtoVazio = { categoria: categorias[0].id, nome: '', modelo: '', preco: '', descricao: '', imagem: '' }
-
-function FormProduto({ inicial, aoGuardar, aoCancelar, aoErro }) {
+function FormProduto({ inicial, categorias, aoGuardar, aoCancelar, aoErro }) {
+  const produtoVazio = { categoria: categorias[0]?.id || '', nome: '', modelo: '', preco: '', descricao: '', imagem: '' }
   const [p, setP] = useState({ ...produtoVazio, ...inicial, preco: inicial.preco ?? '' })
   const [a, setA] = useState(false)
   const campo = k => e => setP({ ...p, [k]: e.target.value })
@@ -105,7 +103,7 @@ function FormProduto({ inicial, aoGuardar, aoCancelar, aoErro }) {
       <h2>{p.id ? 'Editar produto' : 'Novo produto'}</h2>
       <label>Categoria
         <select value={p.categoria} onChange={campo('categoria')}>
-          {categorias.map(c => <option key={c.id} value={c.id}>{c.titulo}</option>)}
+          {categorias.map(c => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
       </label>
       <label>Nome<input type="text" value={p.nome} onChange={campo('nome')} maxLength={120} required /></label>
@@ -130,8 +128,15 @@ function FormProduto({ inicial, aoGuardar, aoCancelar, aoErro }) {
 
 function Produtos({ aviso }) {
   const [lista, setLista] = useState(null)
+  const [categorias, setCategorias] = useState(null)
   const [edicao, setEdicao] = useState(null)
-  const carregar = useCallback(() => api('admin/produtos').then(setLista).catch(e => aviso(e.message)), [aviso])
+  const carregar = useCallback(async () => {
+    try {
+      const [produtos, opcoes] = await Promise.all([api('admin/produtos'), api('admin/categorias')])
+      setLista(produtos)
+      setCategorias(opcoes)
+    } catch (e) { aviso(e.message) }
+  }, [aviso])
   useEffect(() => { carregar() }, [carregar])
 
   const apagar = async p => {
@@ -141,26 +146,104 @@ function Produtos({ aviso }) {
   }
 
   if (edicao) {
-    return <FormProduto inicial={edicao} aoErro={aviso} aoCancelar={() => setEdicao(null)}
+    return <FormProduto inicial={edicao} categorias={categorias || []} aoErro={aviso} aoCancelar={() => setEdicao(null)}
       aoGuardar={() => { setEdicao(null); aviso('Produto guardado.', true); carregar() }} />
   }
   return (
     <>
       <div className="adm__actions" style={{ marginBottom: 14 }}>
-        <button className="adm__btn" onClick={() => setEdicao({})}>+ Novo produto</button>
+        <button className="adm__btn" disabled={!categorias?.length} onClick={() => setEdicao({})}>+ Novo produto</button>
       </div>
       {!lista && <p>A carregar…</p>}
       <ul className="adm__list">
         {lista?.map(p => (
           <li className="adm__item" key={p.id}>
             {p.imagem ? <img src={p.imagem} alt="" /> : <span className="adm__thumb">📦</span>}
-            <div><b>{p.nome}</b><small>{formatPreco(p.preco)}{p.modelo ? ` · ${p.modelo}` : ''} · {categorias.find(c => c.id === p.categoria)?.titulo || p.categoria}</small></div>
+            <div><b>{p.nome}</b><small>{formatPreco(p.preco)}{p.modelo ? ` · ${p.modelo}` : ''} · {categorias?.find(c => c.id === p.categoria)?.nome || p.categoria}</small></div>
             <button className="adm__btn adm__btn--sec" onClick={() => setEdicao(p)}>Editar</button>
             <button className="adm__btn adm__btn--del" onClick={() => apagar(p)}>Apagar</button>
           </li>
         ))}
       </ul>
       {lista?.length === 0 && <p>Ainda não há produtos.</p>}
+    </>
+  )
+}
+
+/* ---------- Categorias ---------- */
+function FormCategoria({ inicial, aoGuardar, aoCancelar, aoErro }) {
+  const [categoria, setCategoria] = useState({ nome: '', icone: '📦', ...inicial })
+  const [a, setA] = useState(false)
+
+  const guardar = async e => {
+    e.preventDefault()
+    setA(true)
+    try {
+      const rota = categoria.id ? `admin/categorias/${categoria.id}` : 'admin/categorias'
+      await api(rota, { method: categoria.id ? 'PUT' : 'POST', json: categoria })
+      aoGuardar()
+    } catch (err) { aoErro(err.message) }
+    setA(false)
+  }
+
+  return (
+    <form className="adm__card" onSubmit={guardar}>
+      <h2>{categoria.id ? 'Editar categoria' : 'Nova categoria'}</h2>
+      <label>Nome<input type="text" value={categoria.nome} maxLength={80} required
+        onChange={e => setCategoria({ ...categoria, nome: e.target.value })} /></label>
+      <label>Ícone (emoji, opcional)<input type="text" value={categoria.icone} maxLength={8}
+        onChange={e => setCategoria({ ...categoria, icone: e.target.value })} /></label>
+      <div className="adm__actions">
+        <button className="adm__btn" disabled={a}>{a ? 'A guardar…' : 'Guardar categoria'}</button>
+        <button type="button" className="adm__btn adm__btn--sec" onClick={aoCancelar}>Cancelar</button>
+      </div>
+    </form>
+  )
+}
+
+function Categorias({ aviso }) {
+  const [lista, setLista] = useState(null)
+  const [edicao, setEdicao] = useState(null)
+  const carregar = useCallback(() => api('admin/categorias').then(setLista).catch(e => aviso(e.message)), [aviso])
+  useEffect(() => { carregar() }, [carregar])
+
+  const apagar = async categoria => {
+    if (Number(categoria.quantidade_produtos) > 0) return
+    if (!window.confirm(`Apagar a categoria "${categoria.nome}"?`)) return
+    try {
+      await api(`admin/categorias/${categoria.id}`, { method: 'DELETE' })
+      aviso('Categoria apagada.', true)
+      carregar()
+    } catch (e) { aviso(e.message) }
+  }
+
+  if (edicao) {
+    return <FormCategoria inicial={edicao} aoErro={aviso} aoCancelar={() => setEdicao(null)}
+      aoGuardar={() => { setEdicao(null); aviso('Categoria guardada.', true); carregar() }} />
+  }
+
+  return (
+    <>
+      <div className="adm__actions" style={{ marginBottom: 14 }}>
+        <button className="adm__btn" onClick={() => setEdicao({})}>+ Nova categoria</button>
+      </div>
+      {!lista && <p>A carregar…</p>}
+      <ul className="adm__list">
+        {lista?.map(c => {
+          const quantidade = Number(c.quantidade_produtos)
+          return (
+            <li className="adm__item" key={c.id}>
+              <span className="adm__thumb" aria-hidden="true">{c.icone || '📦'}</span>
+              <div><b>{c.nome}</b><small>{quantidade} {quantidade === 1 ? 'produto' : 'produtos'}</small></div>
+              <button className="adm__btn adm__btn--sec" onClick={() => setEdicao(c)}>Editar</button>
+              <button className="adm__btn adm__btn--del" disabled={quantidade > 0}
+                title={quantidade > 0 ? 'Mova ou apague os produtos desta categoria primeiro.' : undefined}
+                onClick={() => apagar(c)}>Apagar</button>
+            </li>
+          )
+        })}
+      </ul>
+      {lista?.length === 0 && <p>Ainda não há categorias.</p>}
     </>
   )
 }
@@ -331,7 +414,7 @@ export default function Admin() {
   if (sessao === 'a-verificar') return null
   if (sessao === 'login') return <Login aoEntrar={() => { setAviso(null); setSessao('ok') }} />
 
-  const abas = [['produtos', 'Produtos'], ['novidades', 'Novidades'], ['videos', 'Vídeos']]
+  const abas = [['produtos', 'Produtos'], ['categorias', 'Categorias'], ['novidades', 'Novidades'], ['videos', 'Vídeos']]
   return (
     <div className="adm">
       <div className="adm__top">
@@ -348,6 +431,7 @@ export default function Admin() {
       </div>
       <Aviso aviso={aviso} />
       {aba === 'produtos' && <Produtos aviso={mostrar} />}
+      {aba === 'categorias' && <Categorias aviso={mostrar} />}
       {aba === 'novidades' && <Novidades aviso={mostrar} />}
       {aba === 'videos' && <Videos aviso={mostrar} />}
     </div>
