@@ -8,8 +8,13 @@ export async function onRequestGet({ env }) {
       env.DB.prepare('SELECT id, data, titulo, texto FROM novidades ORDER BY data DESC, id DESC').all(),
       env.DB.prepare('SELECT chave, valor FROM definicoes').all(),
     ])
-    const videos = { servicos: '', sobre: '', formacao: '' }
-    for (const r of d.results) if (r.chave in videos) videos[r.chave] = r.valor
+    const videos = Object.fromEntries(['servicos', 'sobre', 'formacao'].map(k => [k, { youtube: '', video: '', poster: '' }]))
+    for (const r of d.results) {
+      const [slot, tipo] = r.chave.split(':')
+      if (!(slot in videos)) continue
+      if (tipo === undefined) videos[slot].youtube = r.valor
+      else if (tipo === 'video' || tipo === 'poster') videos[slot][tipo] = r.valor
+    }
     return json({ produtos: p.results, novidades: n.results, videos }, 200, { 'Cache-Control': 'public, max-age=30' })
   } catch {
     return json({ erro: 'Conteúdo indisponível' }, 500)

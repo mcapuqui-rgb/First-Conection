@@ -5,9 +5,9 @@
     npm run cf:dev    # site + API + painel em /admin (precisa de .dev.vars)
 
 ## Como funciona
-- **Painel:** `/admin` (login). Gere **Produtos**, **Novidades** e os **3 vídeos do YouTube** (Serviços, Sobre, Formação).
+- **Painel:** `/admin` (login). Gere **Produtos**, **Novidades** e os vídeos de **Serviços**, **Sobre** e **Formação** (MP4 até 10 MB, imagem de pré-visualização e link alternativo do YouTube).
 - **Produtos:** cards estilo Facebook. No site mostram só preço e nome; ao tocar abre modelo (opcional), descrição e botão de WhatsApp.
-- **Vídeos:** só links do YouTube (nada é guardado no Cloudflare).
+- **Vídeos:** MP4 e imagens de pré-visualização enviados pelo painel ficam no Cloudflare KV; os links do YouTube são mantidos como alternativa. A reprodução pública usa URLs próprias do site.
 - **Dados:** Cloudflare D1 (`schema.sql`, `seed.sql`). **Imagens dos produtos:** Cloudflare KV (`MEDIA`), reduzidas no navegador antes do envio.
 - **Login:** segredos `ADMIN_USER`, `ADMIN_PASSWORD` e `SESSION_SECRET` (não ficam no código).
 

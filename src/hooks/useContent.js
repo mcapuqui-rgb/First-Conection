@@ -7,7 +7,7 @@ const reserva = {
     id: `${c.id}-${i}`, categoria: c.id, nome: a.nome, modelo: '', preco: null, descricao: a.descricao, imagem: a.imagem,
   }))),
   novidades: novidadesBase.map((n, i) => ({ id: `n${i}`, ...n })),
-  videos: { servicos: '', sobre: '', formacao: '' },
+  videos: Object.fromEntries(['servicos', 'sobre', 'formacao'].map(k => [k, { youtube: '', video: '', poster: '' }])),
 }
 
 let cache

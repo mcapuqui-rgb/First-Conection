@@ -16,7 +16,7 @@ export default function Training() {
           </ul>
           <p>{formacao.abrangencia}</p>
         </div>
-        <VideoEmbed url={videos.formacao} titulo="Formação e capacitação técnica" />
+        <VideoEmbed youtube={videos.formacao?.youtube} video={videos.formacao?.video} poster={videos.formacao?.poster} titulo="Formação e capacitação técnica" />
       </div>
       <Button href={waLink(formacao.mensagem)}>Contactar</Button>
     </Section>

@@ -12,7 +12,7 @@ export default function Services() {
         <li>Equipamentos das melhores marcas</li>
         <li>Apoio depois da instalação</li>
       </ul>
-      <VideoEmbed url={videos.servicos} titulo="Os nossos serviços" />
+      <VideoEmbed youtube={videos.servicos?.youtube} video={videos.servicos?.video} poster={videos.servicos?.poster} titulo="Os nossos serviços" />
       <div className="grid">
         {servicos.map(s => (
           <Card key={s.titulo} className="service-card" style={{ '--service-image': `url("${s.imagem}")` }} icone={s.icone} titulo={s.titulo}>

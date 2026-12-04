@@ -223,18 +223,39 @@ function Novidades({ aviso }) {
   )
 }
 
-/* ---------- Vídeos (3 links do YouTube) ---------- */
+/* ---------- Vídeos ---------- */
 const VIDEOS = [
   ['servicos', 'Nossos serviços'],
   ['sobre', 'Sobre a First Connection'],
   ['formacao', 'Formação e capacitação'],
 ]
 
+const videoVazio = () => ({ youtube: '', video: '', poster: '' })
+
 function Videos({ aviso }) {
   const [v, setV] = useState(null)
   const [a, setA] = useState(false)
-  useEffect(() => { api('admin/videos').then(setV).catch(e => aviso(e.message)) }, [aviso])
+  useEffect(() => {
+    api('admin/videos').then(d => setV(Object.fromEntries(VIDEOS.map(([k]) => [k, { ...videoVazio(), ...d[k] }]))))
+      .catch(e => aviso(e.message))
+  }, [aviso])
   if (!v) return <p>A carregar…</p>
+
+  const escolherFicheiro = (k, tipo) => async e => {
+    const ficheiro = e.target.files?.[0]
+    if (!ficheiro) return
+    setA(true)
+    try {
+      if (tipo === 'video' && ficheiro.size > 10 * 1024 * 1024) throw new Error('Vídeo demasiado grande (máx. 10 MB).')
+      const body = tipo === 'video' ? ficheiro : await reduzirImagem(ficheiro)
+      const contentType = tipo === 'video' ? 'video/mp4' : 'image/jpeg'
+      const rota = tipo === 'video' ? 'admin/upload-video' : 'admin/upload'
+      const { url } = await api(rota, { method: 'POST', body, headers: { 'Content-Type': contentType } })
+      setV(atual => ({ ...atual, [k]: { ...atual[k], [tipo]: url } }))
+    } catch (err) { aviso(err.message) }
+    setA(false)
+    e.target.value = ''
+  }
 
   const guardar = async e => {
     e.preventDefault()
@@ -246,18 +267,41 @@ function Videos({ aviso }) {
   return (
     <form className="adm__card" onSubmit={guardar}>
       <h2>Vídeos de apresentação</h2>
-      <p className="adm__hint" style={{ marginBottom: 16 }}>Cole o link do vídeo no YouTube. Deixe em branco para esconder o vídeo dessa secção.</p>
+      <p className="adm__hint" style={{ marginBottom: 16 }}>Em cada secção, pode enviar um MP4 até 10 MB com uma imagem de pré-visualização. Se também indicar um link do YouTube, este fica guardado como alternativa.</p>
       {VIDEOS.map(([k, nome]) => {
-        const id = youtubeId(v[k])
+        const slot = v[k]
+        const id = youtubeId(slot.youtube)
         return (
-          <label key={k}>{nome}
-            <input type="url" placeholder="https://www.youtube.com/watch?v=…" value={v[k]} onChange={e => setV({ ...v, [k]: e.target.value })} />
-            {v[k] && !id && <span className="adm__hint" style={{ color: '#b42318' }}>Este link não parece ser do YouTube.</span>}
-            {id && <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" style={{ marginTop: 8, width: 160, borderRadius: 8 }} />}
-          </label>
+          <div key={k} className="adm__card" style={{ padding: 14 }}>
+            <h3>{nome}</h3>
+            <label>Vídeo MP4
+              <input type="file" accept="video/mp4,.mp4" onChange={escolherFicheiro(k, 'video')} />
+              <span className="adm__hint">Máximo 10 MB; recomendado MP4 H.264.</span>
+            </label>
+            <label>Imagem de pré-visualização
+              <input type="file" accept="image/*" onChange={escolherFicheiro(k, 'poster')} />
+              <span className="adm__hint">A imagem é reduzida automaticamente antes do envio.</span>
+            </label>
+            {slot.video && (
+              <div>
+                <video src={slot.video} poster={slot.poster} controls preload="metadata" style={{ display: 'block', width: '100%', maxWidth: 360, borderRadius: 8 }} />
+                <button type="button" className="adm__btn adm__btn--del" disabled={a}
+                  onClick={() => setV(atual => ({ ...atual, [k]: { ...atual[k], video: '', poster: '' } }))}>
+                  Remover vídeo e imagem
+                </button>
+              </div>
+            )}
+            {slot.poster && !slot.video && <img src={slot.poster} alt="" style={{ width: 160, borderRadius: 8 }} />}
+            <label>Link alternativo do YouTube
+              <input type="url" placeholder="https://www.youtube.com/watch?v=…" value={slot.youtube}
+                onChange={e => setV(atual => ({ ...atual, [k]: { ...atual[k], youtube: e.target.value } }))} />
+              {slot.youtube && !id && <span className="adm__hint" style={{ color: '#b42318' }}>Este link não parece ser do YouTube.</span>}
+              {id && <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" style={{ marginTop: 8, width: 160, borderRadius: 8 }} />}
+            </label>
+          </div>
         )
       })}
-      <button className="adm__btn" disabled={a}>{a ? 'A guardar…' : 'Guardar vídeos'}</button>
+      <button className="adm__btn" disabled={a}>{a ? 'A processar…' : 'Guardar vídeos'}</button>
     </form>
   )
 }

@@ -91,27 +91,67 @@ async function novidades(request, env, id) {
   return json({ erro: 'Método não permitido' }, 405)
 }
 
-/* ---------- Vídeos do YouTube (apenas 3) ---------- */
+/* ---------- Vídeos (3 espaços, com YouTube e ficheiro próprio opcional) ---------- */
 const CHAVES_VIDEO = ['servicos', 'sobre', 'formacao']
+
+function lerVideos(rows) {
+  const out = Object.fromEntries(CHAVES_VIDEO.map(k => [k, { youtube: '', video: '', poster: '' }]))
+  for (const row of rows) {
+    const [slot, tipo] = row.chave.split(':')
+    if (slot in out && tipo === undefined) out[slot].youtube = row.valor
+    else if (slot in out && (tipo === 'video' || tipo === 'poster')) out[slot][tipo] = row.valor
+  }
+  return out
+}
+
+function urlVideoValida(url) {
+  return /^\/media\/v-[a-f0-9]{32}$/.test(url)
+}
+
+function urlPosterValida(url) {
+  return /^\/media\/[a-f0-9]{32}$/.test(url)
+}
+
+async function apagarVideo(env, url) {
+  const m = /^\/media\/v-([a-f0-9]{32})$/.exec(url || '')
+  if (m) await env.MEDIA.delete(`vid:${m[1]}`)
+}
 
 async function videos(request, env) {
   if (request.method === 'GET') {
     const r = await env.DB.prepare('SELECT chave, valor FROM definicoes').all()
-    const out = { servicos: '', sobre: '', formacao: '' }
-    for (const x of r.results) if (x.chave in out) out[x.chave] = x.valor
-    return json(out)
+    return json(lerVideos(r.results))
   }
   if (request.method === 'PUT') {
     const b = await request.json()
     const linhas = []
+    const novos = {}
     for (const k of CHAVES_VIDEO) {
-      const url = txt(b[k], 300)
-      if (url && !youtubeId(url)) return json({ erro: `O endereço do vídeo "${k}" não é um link válido do YouTube.` }, 400)
+      const entrada = b?.[k] && typeof b[k] === 'object' ? b[k] : {}
+      const youtube = txt(entrada.youtube, 300)
+      const video = txt(entrada.video, 80)
+      const poster = txt(entrada.poster, 80)
+      if (youtube && !youtubeId(youtube)) return json({ erro: `O endereço do YouTube em "${k}" não é válido.` }, 400)
+      if (video && !urlVideoValida(video)) return json({ erro: `O vídeo de "${k}" é inválido.` }, 400)
+      if (poster && !urlPosterValida(poster)) return json({ erro: `A imagem de pré-visualização de "${k}" é inválida.` }, 400)
+      if (Boolean(video) !== Boolean(poster)) return json({ erro: `Envie o vídeo e a imagem de pré-visualização de "${k}".` }, 400)
+      novos[k] = { youtube, video, poster }
       linhas.push(env.DB.prepare(
         'INSERT INTO definicoes (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor'
-      ).bind(k, url))
+      ).bind(k, youtube))
+      linhas.push(env.DB.prepare(
+        'INSERT INTO definicoes (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor'
+      ).bind(`${k}:video`, video))
+      linhas.push(env.DB.prepare(
+        'INSERT INTO definicoes (chave, valor) VALUES (?, ?) ON CONFLICT(chave) DO UPDATE SET valor = excluded.valor'
+      ).bind(`${k}:poster`, poster))
     }
+    const anteriores = lerVideos((await env.DB.prepare('SELECT chave, valor FROM definicoes').all()).results)
     await env.DB.batch(linhas)
+    for (const k of CHAVES_VIDEO) {
+      if (anteriores[k].video && anteriores[k].video !== novos[k].video) await apagarVideo(env, anteriores[k].video)
+      if (anteriores[k].poster && anteriores[k].poster !== novos[k].poster) await apagarImagem(env, anteriores[k].poster)
+    }
     return json({ ok: true })
   }
   return json({ erro: 'Método não permitido' }, 405)
@@ -132,6 +172,22 @@ async function upload(request, env) {
   return json({ url: `/media/${id}` }, 201)
 }
 
+/* ---------- Upload de vídeo MP4 ---------- */
+async function uploadVideo(request, env) {
+  if (request.method !== 'POST') return json({ erro: 'Método não permitido' }, 405)
+  const tipo = (request.headers.get('Content-Type') || '').split(';')[0]
+  if (tipo !== 'video/mp4') return json({ erro: 'Use um vídeo MP4.' }, 415)
+  const buf = await request.arrayBuffer()
+  if (!buf.byteLength) return json({ erro: 'Ficheiro vazio.' }, 400)
+  if (buf.byteLength > 10 * 1024 * 1024) return json({ erro: 'Vídeo demasiado grande (máx. 10 MB).' }, 413)
+  if (buf.byteLength < 12 || String.fromCharCode(...new Uint8Array(buf, 4, 4)) !== 'ftyp') {
+    return json({ erro: 'O ficheiro não parece ser um vídeo MP4 válido.' }, 415)
+  }
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('')
+  await env.MEDIA.put(`vid:${id}`, buf, { metadata: { type: tipo } })
+  return json({ url: `/media/v-${id}` }, 201)
+}
+
 /* ---------- Roteador ---------- */
 export async function onRequest({ request, env, params }) {
   if (!(await autenticado(request, env))) return json({ erro: 'Sessão expirada. Entre novamente.' }, 401)
@@ -148,6 +204,7 @@ export async function onRequest({ request, env, params }) {
     if (recurso === 'novidades') return await novidades(request, env, id)
     if (recurso === 'videos') return await videos(request, env)
     if (recurso === 'upload') return await upload(request, env)
+    if (recurso === 'upload-video') return await uploadVideo(request, env)
     return json({ erro: 'Não encontrado' }, 404)
   } catch {
     return json({ erro: 'Erro no servidor. Tente novamente.' }, 500)

@@ -16,6 +16,6 @@ CREATE TABLE IF NOT EXISTS novidades (
   texto TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS definicoes (
-  chave TEXT PRIMARY KEY,              -- servicos | sobre | formacao (links do YouTube)
+  chave TEXT PRIMARY KEY,              -- servicos | sobre | formacao; sufixos :video e :poster guardam URLs do KV
   valor TEXT NOT NULL DEFAULT ''
 );
