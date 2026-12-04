@@ -15,10 +15,10 @@
 
 ## Configuração (uma vez, no Cloudflare, sem cartão)
 1. `npx wrangler login`
-2. `npx wrangler d1 create first-connection` → copie o `database_id` para `wrangler.toml`
+2. `npx wrangler d1 create first-conection` → copie o `database_id` para `wrangler.toml`
 3. `npx wrangler kv namespace create MEDIA` → copie o `id` para `wrangler.toml`
-4. `npx wrangler d1 execute first-connection --remote --file=schema.sql`
-5. `npx wrangler d1 execute first-connection --remote --file=seed.sql` (importa os produtos e novidades atuais)
+4. `npx wrangler d1 execute first-conection --remote --file=schema.sql`
+5. `npx wrangler d1 execute first-conection --remote --file=seed.sql` (importa os produtos e novidades atuais)
 6. No painel do Cloudflare (Pages → projeto → Settings → Variables and Secrets) crie os segredos
    `ADMIN_USER`, `ADMIN_PASSWORD`, `SESSION_SECRET` (texto aleatório com +32 caracteres).
 7. Em Settings → Bindings, ligue o D1 como `DB` e o KV como `MEDIA` (se não vierem do `wrangler.toml`).
@@ -27,4 +27,4 @@
 Para adicionar o CMS de categorias a uma base D1 já existente, execute novamente `schema.sql` no D1 remoto antes de publicar. A operação cria a tabela e as quatro categorias atuais sem duplicar nem apagar produtos.
 
 Para testar localmente: copie `.dev.vars.example` para `.dev.vars` e rode `npm run cf:dev`
-(na primeira vez: `npx wrangler d1 execute first-connection --local --file=schema.sql` e o mesmo com `seed.sql`).
+(na primeira vez: `npx wrangler d1 execute first-conection --local --file=schema.sql` e o mesmo com `seed.sql`).
