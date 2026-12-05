@@ -16,22 +16,20 @@ export async function onRequestGet({ request, params, env }) {
   })
   const range = request.method === 'GET' && request.headers.get('Range')
   if (range) {
-    const match = /^bytes=(\d*)-(\d*)$/.exec(range)
-    if (!match || (!match[1] && !match[2])) {
-      headers.set('Content-Range', `bytes */${bytes.length}`)
-      return new Response(null, { status: 416, headers })
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim())
+    if (match && (match[1] || match[2])) {
+      let start = match[1] ? Number(match[1]) : Math.max(0, bytes.length - Number(match[2]))
+      let end = match[2] && match[1] ? Number(match[2]) : bytes.length - 1
+      if (!match[1] && Number(match[2]) === 0) start = bytes.length
+      if (start >= bytes.length || end < start) {
+        headers.set('Content-Range', `bytes */${bytes.length}`)
+        return new Response(null, { status: 416, headers })
+      }
+      end = Math.min(end, bytes.length - 1)
+      headers.set('Content-Range', `bytes ${start}-${end}/${bytes.length}`)
+      headers.set('Content-Length', String(end - start + 1))
+      return new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers })
     }
-    let start = match[1] ? Number(match[1]) : Math.max(0, bytes.length - Number(match[2]))
-    let end = match[2] && match[1] ? Number(match[2]) : bytes.length - 1
-    if (!match[1] && Number(match[2]) === 0) start = bytes.length
-    if (start >= bytes.length || end < start) {
-      headers.set('Content-Range', `bytes */${bytes.length}`)
-      return new Response(null, { status: 416, headers })
-    }
-    end = Math.min(end, bytes.length - 1)
-    headers.set('Content-Range', `bytes ${start}-${end}/${bytes.length}`)
-    headers.set('Content-Length', String(end - start + 1))
-    return new Response(request.method === 'HEAD' ? null : bytes.slice(start, end + 1), { status: 206, headers })
   }
   headers.set('Content-Length', String(bytes.length))
   return new Response(request.method === 'HEAD' ? null : bytes, { headers })
