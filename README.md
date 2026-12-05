@@ -10,6 +10,7 @@
 - **Produtos:** cards estilo Facebook. No site mostram só preço e nome; ao tocar abre modelo (opcional), descrição e botão de WhatsApp.
 - **Vídeos:** MP4 e imagens de pré-visualização enviados pelo painel ficam no Cloudflare KV; os links do YouTube são mantidos como alternativa. A reprodução pública usa URLs próprias do site.
 - **Carregamento:** o logótipo tem uma animação CSS; `loadingAnimationSpeed` em `src/data/site.js` controla a velocidade (1 = normal, 2 = duas vezes mais rápida, 0.5 = metade).
+- **Scroll reveal:** secções e cartões aparecem suavemente ao entrar no ecrã durante a rolagem; a animação respeita a preferência de movimento reduzido do dispositivo.
 - **Dados:** Cloudflare D1 (`schema.sql`, `seed.sql`). **Imagens dos produtos:** Cloudflare KV (`MEDIA`), reduzidas no navegador antes do envio.
 - **Login:** segredos `ADMIN_USER`, `ADMIN_PASSWORD` e `SESSION_SECRET` (não ficam no código).
 
