@@ -29,5 +29,7 @@ Para adicionar o CMS de categorias a uma base D1 já existente, execute novament
 
 Para permitir imagens nas novidades numa base já existente, execute uma vez `npx wrangler d1 execute first-conection --remote --file=migrations/0001_novidades_imagem.sql` antes de publicar.
 
+O login bloqueia após três tentativas incorretas: 30 segundos na primeira vez, duplicando a cada novo ciclo de falhas, até 24 horas. O bloqueio é partilhado entre dispositivos e reinicia após um login correto. Para ativar numa base existente, execute uma vez `npx wrangler d1 execute first-conection --remote --file=migrations/0002_admin_login_lockout.sql`.
+
 Para testar localmente: copie `.dev.vars.example` para `.dev.vars` e rode `npm run cf:dev`
 (na primeira vez: `npx wrangler d1 execute first-conection --local --file=schema.sql` e o mesmo com `seed.sql`).
