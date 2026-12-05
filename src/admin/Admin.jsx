@@ -258,6 +258,19 @@ function Novidades({ aviso }) {
   const carregar = useCallback(() => api('admin/novidades').then(setLista).catch(e => aviso(e.message)), [aviso])
   useEffect(() => { carregar() }, [carregar])
 
+  const escolherImagem = async e => {
+    const ficheiro = e.target.files?.[0]
+    if (!ficheiro) return
+    setA(true)
+    try {
+      const blob = await reduzirImagem(ficheiro)
+      const { url } = await api('admin/upload', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg' } })
+      setN(atual => ({ ...atual, imagem: url }))
+    } catch (err) { aviso(err.message) }
+    setA(false)
+    e.target.value = ''
+  }
+
   const guardar = async e => {
     e.preventDefault()
     setA(true)
@@ -280,6 +293,16 @@ function Novidades({ aviso }) {
         <label>Título<input type="text" value={n.titulo} maxLength={140} required onChange={e => setN({ ...n, titulo: e.target.value })} /></label>
         <label>Data<input type="date" value={n.data} onChange={e => setN({ ...n, data: e.target.value })} /></label>
         <label>Texto<textarea value={n.texto} maxLength={1500} onChange={e => setN({ ...n, texto: e.target.value })} /></label>
+        <label>Imagem (opcional)
+          <input type="file" accept="image/*" onChange={escolherImagem} />
+          <span className="adm__hint">A imagem é reduzida automaticamente antes do envio.</span>
+        </label>
+        {n.imagem && (
+          <div className="adm__actions">
+            <img src={n.imagem} alt="Pré-visualização da notícia" style={{ width: 160, maxHeight: 120, objectFit: 'cover', borderRadius: 8 }} />
+            <button type="button" className="adm__btn adm__btn--del" onClick={() => setN({ ...n, imagem: '' })}>Remover imagem</button>
+          </div>
+        )}
         <div className="adm__actions">
           <button className="adm__btn" disabled={a}>Guardar</button>
           <button type="button" className="adm__btn adm__btn--sec" onClick={() => setN(null)}>Cancelar</button>
@@ -296,6 +319,7 @@ function Novidades({ aviso }) {
       <ul className="adm__list">
         {lista?.map(x => (
           <li className="adm__item" key={x.id}>
+            {x.imagem && <img src={x.imagem} alt="" />}
             <div><b>{x.titulo}</b><small>{formatData(x.data)}</small></div>
             <button className="adm__btn adm__btn--sec" onClick={() => setN(x)}>Editar</button>
             <button className="adm__btn adm__btn--del" onClick={() => apagar(x)}>Apagar</button>

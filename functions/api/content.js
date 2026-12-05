@@ -6,7 +6,7 @@ export async function onRequestGet({ env }) {
     const [c, p, n, d] = await Promise.all([
       env.DB.prepare('SELECT id, nome, icone, ordem FROM categorias ORDER BY ordem, nome').all(),
       env.DB.prepare('SELECT id, categoria, nome, modelo, preco, descricao, imagem FROM produtos ORDER BY ordem, id DESC').all(),
-      env.DB.prepare('SELECT id, data, titulo, texto FROM novidades ORDER BY data DESC, id DESC').all(),
+      env.DB.prepare('SELECT id, data, titulo, texto, imagem FROM novidades ORDER BY data DESC, id DESC').all(),
       env.DB.prepare('SELECT chave, valor FROM definicoes').all(),
     ])
     const videos = Object.fromEntries(['servicos', 'sobre', 'formacao'].map(k => [k, { youtube: '', video: '', poster: '' }]))

@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS novidades (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   data TEXT NOT NULL,                  -- AAAA-MM-DD
   titulo TEXT NOT NULL,
-  texto TEXT NOT NULL DEFAULT ''
+  texto TEXT NOT NULL DEFAULT '',
+  imagem TEXT NOT NULL DEFAULT ''
 );
 CREATE TABLE IF NOT EXISTS definicoes (
   chave TEXT PRIMARY KEY,              -- servicos | sobre | formacao; sufixos :video e :poster guardam URLs do KV

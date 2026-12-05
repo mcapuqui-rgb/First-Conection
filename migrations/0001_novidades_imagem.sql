@@ -1,0 +1,1 @@
+ALTER TABLE novidades ADD COLUMN imagem TEXT NOT NULL DEFAULT '';

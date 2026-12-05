@@ -121,9 +121,13 @@ async function produtos(request, env, id) {
 
 /* ---------- Novidades ---------- */
 function lerNovidade(b) {
-  const d = { titulo: txt(b.titulo, 140), texto: txt(b.texto, 1500), data: txt(b.data, 10) }
+  const d = {
+    titulo: txt(b.titulo, 140), texto: txt(b.texto, 1500),
+    data: txt(b.data, 10), imagem: txt(b.imagem, 200),
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(d.data)) d.data = new Date().toISOString().slice(0, 10)
   if (!d.titulo) return { erro: 'O título é obrigatório.' }
+  if (d.imagem && !IMAGEM_OK.test(d.imagem)) return { erro: 'Imagem inválida.' }
   return { d }
 }
 
@@ -134,17 +138,23 @@ async function novidades(request, env, id) {
     return json(r.results)
   }
   if (m === 'DELETE' && id) {
+    const antiga = await env.DB.prepare('SELECT imagem FROM novidades WHERE id = ?').bind(id).first()
     await env.DB.prepare('DELETE FROM novidades WHERE id = ?').bind(id).run()
+    await apagarImagem(env, antiga?.imagem)
     return json({ ok: true })
   }
   if (m === 'POST' || m === 'PUT') {
     const { d, erro } = lerNovidade(await request.json())
     if (erro) return json({ erro }, 400)
     if (m === 'POST') {
-      const r = await env.DB.prepare('INSERT INTO novidades (data, titulo, texto) VALUES (?,?,?)').bind(d.data, d.titulo, d.texto).run()
+      const r = await env.DB.prepare('INSERT INTO novidades (data, titulo, texto, imagem) VALUES (?,?,?,?)')
+        .bind(d.data, d.titulo, d.texto, d.imagem).run()
       return json({ id: r.meta.last_row_id, ...d }, 201)
     }
-    await env.DB.prepare('UPDATE novidades SET data=?, titulo=?, texto=? WHERE id=?').bind(d.data, d.titulo, d.texto, id).run()
+    const antiga = await env.DB.prepare('SELECT imagem FROM novidades WHERE id = ?').bind(id).first()
+    await env.DB.prepare('UPDATE novidades SET data=?, titulo=?, texto=?, imagem=? WHERE id=?')
+      .bind(d.data, d.titulo, d.texto, d.imagem, id).run()
+    if (antiga?.imagem !== d.imagem) await apagarImagem(env, antiga?.imagem)
     return json({ id: Number(id), ...d })
   }
   return json({ erro: 'Método não permitido' }, 405)
